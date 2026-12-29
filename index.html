@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1048a2" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>Wash and Carry — 10+1 Loyalty Card</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="hero-header">
+      <div class="hero-top">
+        <div class="brand-logo-wrap">
+          <img src="./logo.png" alt="Wash and Carry logo" />
+        </div>
+        <div>
+          <h1 class="brand-title" id="shop-name">Wash and Carry</h1>
+          <div class="brand-sub" id="shop-tagline">Self-service Laundry Shop</div>
+          <div class="status-pill">
+            <span class="status-dot" id="status-dot"></span>
+            <span id="status-text">Open daily</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div id="demo-banner" class="demo-banner hidden">
+      <span>ℹ️</span>
+      <div>
+        <strong>Preview Mode:</strong> Not linked to Google Sheets yet. Try Log In with
+        <code>09170001111</code> / PIN <code>1234</code>, or test stamping on
+        <a href="./staff.html" style="color:#92400e;font-weight:800;">staff.html</a> (PIN <code>9999</code>).
+      </div>
+    </div>
+
+    <main class="content">
+      <!-- TAB 1: LOYALTY CARD -->
+      <section class="tab-panel active" id="tab-card">
+        <!-- Signed-out View -->
+        <div class="card" id="auth-card">
+          <h2 class="card-title">10 + 1 Digital Card <span class="badge">No App Needed</span></h2>
+          <p class="card-sub">Collect 10 wash stamps and get your 11th wash FREE. Create or open your card below.</p>
+          <div class="segmented">
+            <button type="button" class="active" data-auth="signup">New Card</button>
+            <button type="button" data-auth="login">Log In</button>
+          </div>
+
+          <form id="form-signup" autocomplete="on">
+            <div class="field">
+              <label for="su-name">First Name / Nickname</label>
+              <input id="su-name" type="text" placeholder="e.g. Maria" required maxlength="60" />
+            </div>
+            <div class="field">
+              <label for="su-mobile">Mobile Number (PH)</label>
+              <input id="su-mobile" type="tel" inputmode="tel" placeholder="0917 123 4567" required />
+            </div>
+            <div class="row-2">
+              <div class="field">
+                <label for="su-pin">4–6 Digit PIN</label>
+                <input id="su-pin" type="password" inputmode="numeric" pattern="\d{4,6}" placeholder="e.g. 1234" required maxlength="6" />
+              </div>
+              <div class="field">
+                <label for="su-bday">Birthday (Optional)</label>
+                <input id="su-bday" type="text" placeholder="MM-DD" maxlength="10" />
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary" id="btn-signup">Create My 10+1 Card</button>
+          </form>
+
+          <form id="form-login" class="hidden" autocomplete="on">
+            <div class="field">
+              <label for="li-mobile">Mobile Number (PH)</label>
+              <input id="li-mobile" type="tel" inputmode="tel" placeholder="0917 123 4567" required />
+            </div>
+            <div class="field">
+              <label for="li-pin">Your PIN</label>
+              <input id="li-pin" type="password" inputmode="numeric" placeholder="4–6 digit PIN" required maxlength="6" />
+            </div>
+            <button type="submit" class="btn btn-primary" id="btn-login">Open My Card</button>
+            <p class="small-note" style="text-align:center;margin:10px 0 0;">Forgot your PIN? Ask our counter attendant to reset it.</p>
+          </form>
+        </div>
+
+        <!-- Signed-in Card View -->
+        <div id="card-view" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
+          <div class="card">
+            <div class="loyalty-head">
+              <div>
+                <h2 class="loyalty-name" id="cust-name">Customer</h2>
+                <div class="loyalty-id" id="cust-id">WC-XXXXXX</div>
+              </div>
+              <div class="stamp-counter">
+                <div class="big" id="stamp-big">0/10</div>
+                <div class="lbl" id="stamp-lbl">10 TO GO</div>
+              </div>
+            </div>
+
+            <div class="reward-banner hidden" id="reward-banner">
+              <span style="font-size:1.3rem;">🎉</span>
+              <span id="reward-banner-text">You have 1 Free Wash ready!</span>
+            </div>
+
+            <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+            <div class="stamp-grid" id="stamp-grid"></div>
+            <div class="small-note" id="cust-meta-line" style="text-align:center;margin-top:4px;"></div>
+
+            <div class="divider"></div>
+
+            <div class="qr-box">
+              <div class="qr-svg-wrap" id="cust-qr"></div>
+              <div class="qr-code-text" id="cust-qr-text">WC-XXXXXX</div>
+              <p class="qr-hint">Show this QR code to our attendant after paying so we can stamp your card. Turn up brightness if scanning is slow.</p>
+            </div>
+
+            <div class="row-2" style="margin-top:12px;">
+              <button type="button" class="btn btn-secondary btn-sm" style="width:100%;" id="btn-refresh">↻ Refresh Stamps</button>
+              <button type="button" class="btn btn-ghost btn-sm" style="width:100%;" id="btn-logout">Log Out</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title">Recent Activity</h3>
+            <div class="tx-list" id="cust-history"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: RATES, INFO, WI-FI, FEEDBACK -->
+      <section class="tab-panel" id="tab-info">
+        <div class="card">
+          <h2 class="card-title">Rates &amp; Services <span class="badge">Self-Service</span></h2>
+          <div id="rates-list"></div>
+          <p class="small-note hidden" id="rates-sample-note" style="margin:8px 0 0;color:#b45309;">
+            Sample rates shown — confirm current prices at the counter or update <code>config.js</code>.
+          </p>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">10 + 1 Promo Rules <span class="badge gold">Free Wash</span></h3>
+          <ul class="rules-list" id="promo-rules"></ul>
+        </div>
+
+        <div class="card hidden" id="wifi-card">
+          <h3 class="card-title">Free Shop Wi-Fi <span class="badge green">Scan or Copy</span></h3>
+          <div class="wifi-box">
+            <div class="wifi-meta">Network: <span class="wifi-val" id="wifi-ssid"></span></div>
+            <div class="wifi-meta hidden" id="wifi-pass-row">Password: <span class="wifi-val" id="wifi-pass"></span></div>
+            <button type="button" class="btn btn-primary btn-sm" style="width:100%;" id="btn-copy-wifi">Copy Password</button>
+            <div class="wifi-qr-wrap" id="wifi-qr"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">Operating Hours</h3>
+          <div id="hours-list"></div>
+          <p class="small-note" id="hours-note" style="margin:8px 0 0;"></p>
+        </div>
+
+        <div class="card hidden" id="contact-card">
+          <h3 class="card-title">Contact &amp; Location</h3>
+          <p class="muted-text hidden" id="shop-address" style="margin:0 0 10px;"></p>
+          <div class="link-grid" id="link-grid"></div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">How was your wash today?</h3>
+          <p class="card-sub">Tap a star to share feedback with the owner.</p>
+          <div class="stars" role="group" aria-label="Rate your experience">
+            <button type="button" class="star-btn" data-star="1" aria-label="1 star">★</button>
+            <button type="button" class="star-btn" data-star="2" aria-label="2 stars">★</button>
+            <button type="button" class="star-btn" data-star="3" aria-label="3 stars">★</button>
+            <button type="button" class="star-btn" data-star="4" aria-label="4 stars">★</button>
+            <button type="button" class="star-btn" data-star="5" aria-label="5 stars">★</button>
+          </div>
+          <div id="fb-google-cta" class="hidden" style="text-align:center;">
+            <p class="muted-text" style="margin:0 0 10px;">Glad you had a great visit! Would you share a quick review on Google?</p>
+            <a id="btn-google-review" class="btn btn-primary" href="#" target="_blank" rel="noopener">Leave a Google Review</a>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-switch-private" style="margin-top:8px;">Or send a private note instead</button>
+          </div>
+          <form id="fb-form" class="hidden">
+            <div class="field">
+              <label for="fb-msg">Message for the owner</label>
+              <textarea id="fb-msg" rows="3" placeholder="Tell us what went wrong or what we can improve..." maxlength="600"></textarea>
+            </div>
+            <div class="row-2">
+              <div class="field">
+                <label for="fb-name">Name (optional)</label>
+                <input id="fb-name" type="text" placeholder="Your name" maxlength="60" />
+              </div>
+              <div class="field">
+                <label for="fb-mobile">Mobile (optional)</label>
+                <input id="fb-mobile" type="tel" inputmode="tel" placeholder="09XX..." maxlength="20" />
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary" id="btn-fb-send">Send Private Note</button>
+          </form>
+          <div id="fb-thanks" class="hidden" style="text-align:center;color:#15803d;font-weight:700;padding:6px 0;">
+            Thanks! Your message was sent directly to the shop owner.
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: MINI-GAMES -->
+      <section class="tab-panel" id="tab-games">
+        <div id="games-root"></div>
+      </section>
+
+      <div class="footer-note">
+        Wash and Carry · Self-service Laundry Shop · <a href="./staff.html">Staff</a>
+      </div>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Main navigation">
+      <button type="button" class="nav-btn active" data-tab="card">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg>
+        <span>10+1 Card</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="info">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+        <span>Rates &amp; Info</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="games">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="3"/><path d="M6 12h4"/><path d="M8 10v4"/><circle cx="15" cy="11" r="1"/><circle cx="17" cy="13" r="1"/></svg>
+        <span>Games</span>
+      </button>
+    </nav>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+  <script src="./config.js"></script>
+  <script src="./api.js"></script>
+  <script src="./games.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

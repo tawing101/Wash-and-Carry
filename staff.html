@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1048a2" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Wash and Carry — Staff Scanner</title>
+  <link rel="manifest" href="./staff-manifest.json" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell staff-shell">
+    <header class="hero-header">
+      <div class="hero-top">
+        <div class="brand-logo-wrap">
+          <img src="./logo.png" alt="Wash and Carry logo" />
+        </div>
+        <div style="flex:1;min-width:0;">
+          <h1 class="brand-title">Staff Scanner</h1>
+          <div class="brand-sub" id="staff-subtitle">Wash and Carry · 10+1 Loyalty</div>
+          <div class="status-pill hidden" id="staff-role-pill">
+            <span class="status-dot"></span>
+            <span id="staff-role-text">Signed in</span>
+          </div>
+        </div>
+        <button type="button" class="btn btn-sm hidden" id="btn-staff-logout"
+          style="background:rgba(255,255,255,0.18);color:#fff;border-color:rgba(255,255,255,0.3);">
+          Lock
+        </button>
+      </div>
+    </header>
+
+    <div id="demo-banner" class="demo-banner hidden">
+      <span>ℹ️</span>
+      <div>
+        <strong>Preview Mode:</strong> Not connected to Google Sheets yet. Sign in with Demo Admin PIN
+        <code>9999</code> and search <code>Maria</code>, <code>Jun</code>, or <code>WC-DEMO01</code>.
+      </div>
+    </div>
+
+    <main class="content staff-content">
+      <!-- STAFF LOGIN -->
+      <section class="card" id="staff-login-card">
+        <h2 class="card-title">Attendant Sign In</h2>
+        <p class="card-sub">Enter your 4–8 digit Staff or Owner PIN to scan customer QR codes and issue stamps.</p>
+        <form id="form-staff-login">
+          <div class="field">
+            <label for="staff-pin">Staff PIN</label>
+            <input id="staff-pin" type="password" inputmode="numeric" pattern="\d{4,8}"
+              maxlength="8" placeholder="••••" required autofocus
+              style="text-align:center;font-size:1.4rem;letter-spacing:0.35em;" />
+          </div>
+          <button type="submit" class="btn btn-primary" id="btn-staff-login">Unlock Scanner</button>
+        </form>
+        <p class="small-note" style="text-align:center;margin:12px 0 0;">
+          <a href="./index.html" style="color:#1048a2;font-weight:700;text-decoration:none;">← Back to Customer Page</a>
+        </p>
+      </section>
+
+      <!-- SIGNED-IN DASHBOARD -->
+      <div id="staff-app" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
+        <!-- Today's KPI Strip -->
+        <div class="kpi-strip">
+          <div class="kpi-box">
+            <div class="kpi-num" id="kpi-stamps">0</div>
+            <div class="kpi-lbl">Stamps Today</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-num" id="kpi-redeems">0</div>
+            <div class="kpi-lbl">Free Redeemed</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-num" id="kpi-customers">0</div>
+            <div class="kpi-lbl">Total Cards</div>
+          </div>
+        </div>
+
+        <!-- Staff Navigation Chips -->
+        <div class="staff-tabs" id="staff-tabs">
+          <button type="button" class="staff-tab active" data-stab="scan">Scan &amp; Stamp</button>
+          <button type="button" class="staff-tab" data-stab="activity">Recent Logs</button>
+          <button type="button" class="staff-tab admin-only hidden" data-stab="nudge">Inactive SMS</button>
+          <button type="button" class="staff-tab admin-only hidden" data-stab="feedback">Feedback</button>
+          <button type="button" class="staff-tab admin-only hidden" data-stab="admin">Admin</button>
+        </div>
+
+        <!-- TAB: SCAN & STAMP -->
+        <section class="tab-panel active" id="stab-scan">
+          <div class="card">
+            <h2 class="card-title">Scan Customer QR</h2>
+            <div class="scanner-box" id="scanner-box">
+              <div id="qr-reader">Camera is off. Tap <strong>Start Camera</strong> below.</div>
+            </div>
+            <div class="row-2" style="margin-top:10px;">
+              <button type="button" class="btn btn-primary btn-sm" style="width:100%;" id="btn-cam-start">Start Camera</button>
+              <button type="button" class="btn btn-ghost btn-sm" style="width:100%;" id="btn-cam-stop" disabled>Stop Camera</button>
+            </div>
+
+            <div class="divider"></div>
+
+            <form id="form-lookup">
+              <label for="lookup-q" style="display:block;font-size:0.82rem;font-weight:700;margin-bottom:5px;">
+                Or Search Manually (Name / Mobile / WC-ID)
+              </label>
+              <div style="display:flex;gap:8px;">
+                <input id="lookup-q" type="text" placeholder="e.g. Maria or 0917... or WC-..."
+                  style="flex:1;padding:10px 12px;font-size:16px;border:1.5px solid #cbd5e1;border-radius:10px;" />
+                <button type="submit" class="btn btn-secondary btn-sm" id="btn-lookup">Find</button>
+              </div>
+            </form>
+            <div class="search-results" id="search-results"></div>
+          </div>
+
+          <!-- Selected Customer Action Panel -->
+          <div class="card hidden" id="selected-card">
+            <div class="loyalty-head">
+              <div>
+                <h2 class="loyalty-name" id="sel-name">Customer</h2>
+                <div class="loyalty-id" id="sel-meta">WC-XXXXXX · 09XX XXX XXXX</div>
+              </div>
+              <div class="stamp-counter">
+                <div class="big" id="sel-stamps">0</div>
+                <div class="lbl" id="sel-lbl">STAMPS</div>
+              </div>
+            </div>
+
+            <div class="reward-banner hidden" id="sel-reward-banner">
+              <span>🎉</span>
+              <span id="sel-reward-text">Eligible for 1 Free Wash Load!</span>
+            </div>
+
+            <label style="display:block;font-size:0.8rem;font-weight:700;color:#475569;margin-bottom:6px;">
+              Paid Wash Loads to Stamp
+            </label>
+            <div class="quick-load-row" id="quick-load-row">
+              <button type="button" class="load-chip active" data-cnt="1">+1</button>
+              <button type="button" class="load-chip" data-cnt="2">+2</button>
+              <button type="button" class="load-chip" data-cnt="3">+3</button>
+              <button type="button" class="load-chip" data-cnt="4">+4</button>
+            </div>
+            <div class="row-2" style="margin-bottom:10px;">
+              <div class="field" style="margin-bottom:0;">
+                <label for="stamp-custom">Custom Count</label>
+                <input id="stamp-custom" type="number" min="1" max="20" value="1" inputmode="numeric" />
+              </div>
+              <div class="field" style="margin-bottom:0;">
+                <label for="stamp-note">Note (optional)</label>
+                <input id="stamp-note" type="text" placeholder="e.g. Washer #2" maxlength="120" />
+              </div>
+            </div>
+
+            <button type="button" class="btn btn-success" id="btn-add-stamps">✓ Add +1 Stamp</button>
+            <button type="button" class="btn btn-gold hidden" id="btn-redeem" style="margin-top:8px;">
+              ★ Redeem 1 Free Wash (-10 stamps)
+            </button>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-clear-sel" style="width:100%;margin-top:8px;">
+              Done / Next Customer
+            </button>
+          </div>
+        </section>
+
+        <!-- TAB: RECENT ACTIVITY -->
+        <section class="tab-panel" id="stab-activity">
+          <div class="card">
+            <h3 class="card-title">
+              Recent Transactions
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-refresh-dash">↻ Refresh</button>
+            </h3>
+            <div class="tx-list" id="staff-recent"></div>
+          </div>
+        </section>
+
+        <!-- TAB: INACTIVE SMS NUDGE (ADMIN) -->
+        <section class="tab-panel admin-only hidden" id="stab-nudge">
+          <div class="card">
+            <h3 class="card-title">14-Day Inactive Nudges <span class="badge">Free SIM SMS</span></h3>
+            <p class="card-sub">
+              Lists customers with saved stamps who haven't visited recently. Tapping <strong>Send SMS</strong>
+              opens your phone's Messages app pre-filled (no monthly SMS fee).
+            </p>
+            <div style="display:flex;gap:8px;margin-bottom:10px;">
+              <input id="inactive-days" type="number" min="1" max="365" value="14"
+                style="width:90px;padding:9px 10px;border:1.5px solid #cbd5e1;border-radius:10px;font-size:15px;" />
+              <button type="button" class="btn btn-primary btn-sm" id="btn-load-inactive" style="flex:1;">
+                Load Inactive Customers
+              </button>
+            </div>
+            <div class="tx-list" id="inactive-list">
+              <div class="muted-text" style="text-align:center;padding:8px 0;">Tap Load to check inactive customers.</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB: FEEDBACK (ADMIN) -->
+        <section class="tab-panel admin-only hidden" id="stab-feedback">
+          <div class="card">
+            <h3 class="card-title">
+              Customer Feedback
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-load-feedback">↻ Load</button>
+            </h3>
+            <div class="tx-list" id="feedback-list">
+              <div class="muted-text" style="text-align:center;padding:8px 0;">No feedback loaded yet.</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB: ADMIN TOOLS -->
+        <section class="tab-panel admin-only hidden" id="stab-admin">
+          <div class="card">
+            <h3 class="card-title">Reset Customer PIN</h3>
+            <p class="card-sub">Use when a customer forgets their PIN. Verify their mobile number first.</p>
+            <form id="form-reset-pin">
+              <div class="row-2">
+                <div class="field">
+                  <label for="rp-cid">Customer ID</label>
+                  <input id="rp-cid" type="text" placeholder="WC-XXXXXX" required style="text-transform:uppercase;" />
+                </div>
+                <div class="field">
+                  <label for="rp-pin">New 4–6 Digit PIN</label>
+                  <input id="rp-pin" type="text" inputmode="numeric" pattern="\d{4,6}" maxlength="6" placeholder="e.g. 2468" required />
+                </div>
+              </div>
+              <button type="submit" class="btn btn-secondary" id="btn-reset-pin">Reset PIN</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title">
+              Staff Accounts
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-load-staff">↻ Load</button>
+            </h3>
+            <div class="tx-list" id="staff-list" style="margin-bottom:12px;"></div>
+            <div class="divider"></div>
+            <h4 style="margin:0 0 8px;font-size:0.9rem;">Add Staff / Attendant</h4>
+            <form id="form-add-staff">
+              <div class="row-2">
+                <div class="field">
+                  <label for="ns-name">Name</label>
+                  <input id="ns-name" type="text" placeholder="e.g. Joy" required maxlength="40" />
+                </div>
+                <div class="field">
+                  <label for="ns-pin">PIN (4–8 digits)</label>
+                  <input id="ns-pin" type="text" inputmode="numeric" pattern="\d{4,8}" maxlength="8" placeholder="e.g. 1357" required />
+                </div>
+              </div>
+              <div class="field">
+                <label for="ns-role">Role</label>
+                <select id="ns-role">
+                  <option value="staff">Staff (Scan, Stamp, Redeem, Undo)</option>
+                  <option value="admin">Admin / Owner (Full Access)</option>
+                </select>
+              </div>
+              <button type="submit" class="btn btn-primary" id="btn-add-staff">Add Account</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title">Shop Tools</h3>
+            <div class="row-2">
+              <a class="btn btn-secondary btn-sm" style="width:100%;" href="./print-qr.html">🖨 Print Counter QR</a>
+              <a class="btn btn-ghost btn-sm" style="width:100%;" href="./index.html">Customer View</a>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script src="./config.js"></script>
+  <script src="./api.js"></script>
+  <script src="./staff.js"></script>
+</body>
+</html>

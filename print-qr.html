@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wash and Carry — Printable Counter QR Standee</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: #eef4fc;
+      color: #0f172a;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+    .controls {
+      background: #fff;
+      padding: 14px 16px;
+      border-radius: 14px;
+      width: 100%;
+      max-width: 480px;
+      box-shadow: 0 2px 10px rgba(16,72,162,0.1);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .controls label { font-size: 0.82rem; font-weight: 700; color: #334155; }
+    .controls input {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 9px;
+      font-size: 0.95rem;
+    }
+    .controls button {
+      background: #1048a2;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 11px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+    .poster {
+      width: 100%;
+      max-width: 420px;
+      background: #fff;
+      border: 6px solid #1048a2;
+      border-radius: 26px;
+      padding: 26px 22px;
+      text-align: center;
+      box-shadow: 0 12px 32px rgba(16,72,162,0.15);
+    }
+    .logo {
+      width: 120px;
+      height: 120px;
+      object-fit: contain;
+      margin: 0 auto 6px;
+      display: block;
+    }
+    h1 {
+      margin: 0;
+      font-size: 1.75rem;
+      color: #1048a2;
+      letter-spacing: -0.02em;
+    }
+    .sub {
+      margin: 4px 0 14px;
+      font-size: 0.95rem;
+      color: #475569;
+      font-weight: 600;
+    }
+    .pill {
+      display: inline-block;
+      background: #fef3c7;
+      border: 2px solid #f59e0b;
+      color: #92400e;
+      font-weight: 800;
+      font-size: 1.1rem;
+      padding: 6px 16px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+    .qr-frame {
+      width: 240px;
+      height: 240px;
+      margin: 0 auto 10px;
+      padding: 10px;
+      border: 3px solid #1048a2;
+      border-radius: 18px;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .qr-frame svg { width: 100%; height: 100%; display: block; }
+    .url-text {
+      font-size: 0.76rem;
+      color: #64748b;
+      word-break: break-all;
+      margin-bottom: 14px;
+    }
+    .steps {
+      text-align: left;
+      background: #eef4fc;
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-size: 0.88rem;
+      line-height: 1.5;
+    }
+    .steps ol { margin: 4px 0 0; padding-left: 18px; }
+    .foot {
+      margin-top: 12px;
+      font-size: 0.78rem;
+      color: #64748b;
+      font-weight: 600;
+    }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .controls { display: none; }
+      .poster {
+        max-width: 100%;
+        width: 148mm;
+        margin: 12mm auto;
+        box-shadow: none;
+        border-width: 5px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="controls">
+    <label for="qr-url">Your Wash and Carry Page URL (auto-filled when hosted on GitHub Pages)</label>
+    <input id="qr-url" type="url" placeholder="https://yourname.github.io/wash-and-carry/" />
+    <button type="button" onclick="window.print()">Print Counter QR Standee</button>
+  </div>
+
+  <div class="poster">
+    <img class="logo" src="./logo.png" alt="Wash and Carry" />
+    <h1>Wash and Carry</h1>
+    <div class="sub">Self-service Laundry Shop</div>
+    <div class="pill">10 + 1 Digital Stamp Card</div>
+    <div class="qr-frame" id="standee-qr"></div>
+    <div class="url-text" id="standee-url"></div>
+    <div class="steps">
+      <strong>Scan here for:</strong>
+      <ol>
+        <li>Your <strong>10 + 1 Stamp Card</strong> (11th wash FREE)</li>
+        <li>Rates, operating hours &amp; free Wi-Fi</li>
+        <li>Show your card QR to our attendant after paying</li>
+      </ol>
+    </div>
+    <div class="foot">No app download needed · Just scan with your phone camera</div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+  <script>
+    const input = document.getElementById("qr-url");
+    const urlLabel = document.getElementById("standee-url");
+    const qrBox = document.getElementById("standee-qr");
+
+    const defaultUrl = window.location.protocol === "http:" || window.location.protocol === "https:"
+      ? new URL("./index.html", window.location.href).href
+      : "https://yourname.github.io/wash-and-carry/";
+
+    input.value = defaultUrl;
+
+    function draw() {
+      const val = input.value.trim() || defaultUrl;
+      urlLabel.textContent = val;
+      const qr = qrcode(0, "M");
+      qr.addData(val);
+      qr.make();
+      qrBox.innerHTML = qr.createSvgTag(6, 2);
+      const svg = qrBox.querySelector("svg");
+      if (svg) {
+        const w = parseInt(svg.getAttribute("width"), 10);
+        const h = parseInt(svg.getAttribute("height"), 10);
+        if (w && h && !svg.getAttribute("viewBox")) svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+        svg.setAttribute("width", "100%");
+        svg.setAttribute("height", "100%");
+      }
+    }
+
+    input.addEventListener("input", draw);
+    draw();
+  </script>
+</body>
+</html>
