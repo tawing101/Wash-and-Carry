@@ -16,8 +16,14 @@
   function $(id) { return document.getElementById(id); }
 
   function initHeader() {
-    $("shop-name").textContent = (cfg.shop && cfg.shop.name) || "Wash and Carry";
-    $("shop-tagline").textContent = (cfg.shop && cfg.shop.tagline) || "Self-service Laundry Shop";
+    const shopName = (cfg.shop && cfg.shop.name) || "Wash and Carry";
+    const shopTagline = (cfg.shop && cfg.shop.tagline) || "Self-service Laundry Shop";
+    const promoTitle = (cfg.promo && cfg.promo.title) || "10+1 Loyalty Card";
+    $("shop-name").textContent = shopName;
+    $("shop-tagline").textContent = shopTagline;
+    if ($("footer-shop-name")) $("footer-shop-name").textContent = shopName;
+    if ($("footer-shop-tagline")) $("footer-shop-tagline").textContent = shopTagline;
+    document.title = `${shopName} — ${promoTitle}`;
     const status = U.getOpenStatus();
     $("status-dot").classList.toggle("closed", !status.open);
     $("status-text").textContent = status.label;

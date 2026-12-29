@@ -15,7 +15,7 @@
           <button type="button" data-game="mem">Laundry Match</button>
         </div>
         <div id="game-ttt">
-          <div id="ttt-status" style="text-align:center;font-weight:700;font-size:0.9rem;color:#1048a2;">Your turn (X)</div>
+          <div id="ttt-status" style="text-align:center;font-weight:700;font-size:0.9rem;color:var(--brand, #1048a2);">Your turn (X)</div>
           <div class="ttt-board" id="ttt-board"></div>
           <div class="row-2" style="margin-top:8px;">
             <button type="button" class="btn btn-secondary btn-sm" style="width:100%;" id="ttt-reset">New Game</button>
@@ -23,7 +23,7 @@
           </div>
         </div>
         <div id="game-mem" class="hidden">
-          <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.86rem;font-weight:700;color:#1048a2;">
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.86rem;font-weight:700;color:var(--brand, #1048a2);">
             <span id="mem-moves">Moves: 0</span>
             <span id="mem-pairs">Pairs: 0 / 6</span>
           </div>

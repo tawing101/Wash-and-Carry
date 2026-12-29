@@ -214,7 +214,7 @@
       </section>
 
       <div class="footer-note">
-        Wash and Carry · Self-service Laundry Shop · <a href="./staff.html">Staff</a>
+        <span id="footer-shop-name">Wash and Carry</span> · <span id="footer-shop-tagline">Self-service Laundry Shop</span> · <a href="./staff.html">Staff</a>
       </div>
     </main>
 
@@ -239,7 +239,7 @@
   <script src="./api.js"></script>
   <script src="./games.js"></script>
   <script src="./app.js"></script>
-  <button id="installAppBtn" type="button" hidden style="position:fixed;right:max(14px,calc(50% - 226px));bottom:calc(78px + env(safe-area-inset-bottom));z-index:60;padding:10px 14px;border:0;border-radius:999px;background:#1048a2;color:#fff;font-weight:700;font-size:13px;font-family:inherit;box-shadow:0 4px 14px rgba(16,72,162,.35);cursor:pointer;">
+  <button id="installAppBtn" type="button" hidden style="position:fixed;right:max(14px,calc(50% - 226px));bottom:calc(78px + env(safe-area-inset-bottom));z-index:60;padding:10px 14px;border:0;border-radius:999px;background:var(--brand, #1048a2);color:#fff;font-weight:700;font-size:13px;font-family:inherit;box-shadow:0 4px 14px rgba(16,72,162,.35);cursor:pointer;">
     Install App
   </button>
 
@@ -274,7 +274,8 @@
           deferredPrompt = null;
           installBtn.hidden = true;
         } else if (isIOS) {
-          alert('To install Wash & Carry:\n1. Tap Share in Safari\n2. Tap "Add to Home Screen"\n3. Tap Add');
+          const shopLabel = (window.WC_CONFIG && window.WC_CONFIG.shop && window.WC_CONFIG.shop.name) || 'this app';
+          alert('To install ' + shopLabel + ':\n1. Tap Share in Safari\n2. Tap "Add to Home Screen"\n3. Tap Add');
         }
       });
 

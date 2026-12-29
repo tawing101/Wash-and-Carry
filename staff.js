@@ -515,6 +515,10 @@
   }
 
   document.addEventListener("DOMContentLoaded", () => {
+    const shopName = (cfg.shop && cfg.shop.name) || "Wash and Carry";
+    const promoTitle = (cfg.promo && cfg.promo.title) || "10+1 Loyalty";
+    if ($("staff-subtitle")) $("staff-subtitle").textContent = `${shopName} · ${promoTitle}`;
+    document.title = `${shopName} — Staff Scanner`;
     bindEvents();
     if (getStaffToken()) refreshDashboard();
   });
