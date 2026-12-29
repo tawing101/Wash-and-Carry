@@ -4,12 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#1048a2" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Wash &amp; Carry" />
   <title>Wash and Carry — 10+1 Loyalty Card</title>
   <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/png" href="./icon-192.png" />
-  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
@@ -237,5 +239,52 @@
   <script src="./api.js"></script>
   <script src="./games.js"></script>
   <script src="./app.js"></script>
+  <button id="installAppBtn" type="button" hidden style="position:fixed;right:max(14px,calc(50% - 226px));bottom:calc(78px + env(safe-area-inset-bottom));z-index:60;padding:10px 14px;border:0;border-radius:999px;background:#1048a2;color:#fff;font-weight:700;font-size:13px;font-family:inherit;box-shadow:0 4px 14px rgba(16,72,162,.35);cursor:pointer;">
+    Install App
+  </button>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js', { scope: './' });
+      });
+    }
+
+    const installBtn = document.getElementById('installAppBtn');
+    const isStandalone =
+      window.matchMedia('(display-mode: standalone)').matches ||
+      window.navigator.standalone === true;
+    const isIOS =
+      (/iPad|iPhone|iPod/.test(navigator.userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) &&
+      !window.MSStream;
+    let deferredPrompt = null;
+
+    if (!isStandalone) {
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        installBtn.hidden = false;
+      });
+
+      installBtn.addEventListener('click', async () => {
+        if (deferredPrompt) {
+          deferredPrompt.prompt();
+          await deferredPrompt.userChoice;
+          deferredPrompt = null;
+          installBtn.hidden = true;
+        } else if (isIOS) {
+          alert('To install Wash & Carry:\n1. Tap Share in Safari\n2. Tap "Add to Home Screen"\n3. Tap Add');
+        }
+      });
+
+      if (isIOS) installBtn.hidden = false;
+    }
+
+    window.addEventListener('appinstalled', () => {
+      installBtn.hidden = true;
+      deferredPrompt = null;
+    });
+  </script>
 </body>
 </html>

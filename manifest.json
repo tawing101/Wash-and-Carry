@@ -1,13 +1,32 @@
 {
-  "name": "Wash and Carry — 10+1 Card",
+  "id": "./index.html",
+  "name": "Wash and Carry \u2014 10+1 Card",
   "short_name": "Wash & Carry",
   "description": "Wash and Carry self-service laundry loyalty card, rates, Wi-Fi, and mini-games.",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#eef4fc",
   "theme_color": "#1048a2",
   "icons": [
-    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png" }
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }
