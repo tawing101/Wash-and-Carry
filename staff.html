@@ -76,22 +76,26 @@
   </header>
 
   <div class="wrap">
+    <!-- LOGIN -->
     <section id="viewLogin" class="card" style="max-width:420px;margin:24px auto;">
       <h2 style="font-size:18px;margin-bottom:4px;">Attendant Sign In</h2>
       <p style="font-size:13px;color:var(--muted);margin-bottom:10px;">Enter your 4–8 digit Staff or Owner PIN.</p>
       <label for="pinInput">Staff / Owner PIN</label>
       <input id="pinInput" type="password" inputmode="numeric" placeholder="••••" />
-      <button id="btnLogin" class="btn" style="width:100%;margin-top:12px;">Unlock POS &amp; Scanner</button>
+      <button id="btnLogin" class="btn" style="width:100%;margin-top:12px;">Unlock POS &amp; Admin</button>
       <p style="text-align:center;margin-top:12px;font-size:13px;"><a href="./index.html" style="color:var(--blue);text-decoration:none;">← Back to Customer Page</a></p>
     </section>
 
+    <!-- APP -->
     <div id="viewApp" class="hide">
+      <!-- TODAY SUMMARY -->
       <div class="grid3" style="margin-bottom:12px;">
         <div class="stat"><div class="val" id="sumSales">₱0</div><div class="lbl">Sales Today</div></div>
         <div class="stat"><div class="val" id="sumStamps">0</div><div class="lbl">Stamps Today</div></div>
         <div class="stat"><div class="val" id="sumOrders">0</div><div class="lbl">Active Orders</div></div>
       </div>
 
+      <!-- TAB 1: MINI-POS -->
       <section id="tabPOS" class="tab-panel">
         <div class="card">
           <h3 style="font-size:15px;margin-bottom:8px;">Mini-POS Checkout</h3>
@@ -123,6 +127,7 @@
         </div>
       </section>
 
+      <!-- TAB 2: DROP-OFF ORDERS -->
       <section id="tabOrders" class="tab-panel hide">
         <div class="card">
           <h3 style="font-size:15px;margin-bottom:6px;">New Drop-Off Order</h3>
@@ -145,6 +150,7 @@
         </div>
       </section>
 
+      <!-- TAB 3: LOYALTY STAMPS -->
       <section id="tabStamps" class="tab-panel hide">
         <div class="card">
           <h3 style="font-size:15px;margin-bottom:6px;">Lookup Customer</h3>
@@ -160,22 +166,43 @@
         </div>
       </section>
 
+      <!-- TAB 4: OWNER / ADMIN CONTROL CENTER -->
       <section id="tabAdmin" class="tab-panel hide">
         <div id="adminGate" class="card hide">
           <h3 style="font-size:15px;color:var(--err);">Owner Access Only</h3>
-          <p class="help">Sign in with your Owner/Admin PIN to edit loyalty settings, products, staff, and feedback.</p>
+          <p class="help">Sign in with your Owner/Admin PIN to edit loyalty settings, products, staff, sales, and feedback.</p>
         </div>
 
         <div id="adminPanels">
           <div class="sub-tabs">
-            <button class="active" data-sub="admLoyalty">Loyalty Mode</button>
+            <button class="active" data-sub="admSales">Sales</button>
+            <button data-sub="admLoyalty">Loyalty Mode</button>
             <button data-sub="admProducts">Products</button>
             <button data-sub="admStaff">Staff &amp; PINs</button>
             <button data-sub="admInactive">Inactive</button>
             <button data-sub="admFeedback">Feedback</button>
           </div>
 
-          <div id="admLoyalty" class="sub-panel card">
+          <!-- SUB 0: SALES LOG & SHIFT CLOSEOUT -->
+          <div id="admSales" class="sub-panel card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <div>
+                <h3 style="font-size:15px;">Today's Sales &amp; Drawer</h3>
+                <p class="help" style="margin-top:2px;">Cash vs. GCash vs. Maya closeout + recent sales.</p>
+              </div>
+              <button id="btnRefreshSales" class="btn btn-sm btn-outline">Refresh</button>
+            </div>
+            <div class="grid3" style="margin-bottom:12px;">
+              <div class="stat"><div class="val" id="payCash">₱0</div><div class="lbl">Cash Today</div></div>
+              <div class="stat"><div class="val" id="payGCash">₱0</div><div class="lbl">GCash Today</div></div>
+              <div class="stat"><div class="val" id="payMaya">₱0</div><div class="lbl">Maya Today</div></div>
+            </div>
+            <h4 style="font-size:13px;color:var(--muted);margin-bottom:6px;">Recent Sales (Last 25)</h4>
+            <div id="salesLogList"><p class="help">Tap Refresh or open Sales tab to load.</p></div>
+          </div>
+
+          <!-- SUB 1: VISUAL LOYALTY MODE EDITOR -->
+          <div id="admLoyalty" class="sub-panel card hide">
             <h3 style="font-size:15px;margin-bottom:4px;">Loyalty Program Mode</h3>
             <p class="help">Pick how customers earn and redeem rewards. No coding needed.</p>
             <label for="setMode">Program Mode</label>
@@ -213,6 +240,7 @@
             <button id="btnSaveSettings" class="btn" style="width:100%;margin-top:12px;">Save Loyalty Settings</button>
           </div>
 
+          <!-- SUB 2: PRODUCTS & PRICING -->
           <div id="admProducts" class="sub-panel card hide">
             <h3 style="font-size:15px;margin-bottom:4px;">Add / Edit POS Item</h3>
             <div class="grid2">
@@ -229,6 +257,7 @@
             <div id="admProdList" style="margin-top:6px;"></div>
           </div>
 
+          <!-- SUB 3: STAFF ACCOUNTS & CUSTOMER PIN RESET -->
           <div id="admStaff" class="sub-panel card hide">
             <h3 id="stfFormTitle" style="font-size:15px;margin-bottom:4px;">Add Staff / Admin Account</h3>
             <input id="stfEditId" type="hidden" value="" />
@@ -253,6 +282,7 @@
             <button id="btnResetCustPin" class="btn btn-outline" style="width:100%;margin-top:10px;">Reset PIN</button>
           </div>
 
+          <!-- SUB 4: INACTIVE CUSTOMERS -->
           <div id="admInactive" class="sub-panel card hide">
             <h3 style="font-size:15px;margin-bottom:4px;">Inactive Customers</h3>
             <div class="row">
@@ -262,6 +292,7 @@
             <div id="inactiveList" style="margin-top:10px;"></div>
           </div>
 
+          <!-- SUB 5: CUSTOMER FEEDBACK -->
           <div id="admFeedback" class="sub-panel card hide">
             <h3 style="font-size:15px;margin-bottom:4px;">Customer Feedback</h3>
             <div id="feedbackList" style="margin-top:6px;"></div>
@@ -437,12 +468,46 @@
       ).join("") || `<p class="help">No recent activity.</p>`;
     }
 
+    async function loadSales() {
+      try {
+        const d = await api("listSales", { limit: 25 });
+        const sales = d.sales || [];
+        const todayStr = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Manila" });
+        let cash = 0, gcash = 0, maya = 0;
+        sales.forEach(s => {
+          if (String(s.timestamp || "").slice(0, 10) !== todayStr) return;
+          const pm = String(s.paymentMethod || "").toLowerCase();
+          if (pm === "cash") cash += Number(s.total || 0);
+          else if (pm === "gcash") gcash += Number(s.total || 0);
+          else if (pm === "maya") maya += Number(s.total || 0);
+        });
+        $("payCash").textContent = CUR + cash;
+        $("payGCash").textContent = CUR + gcash;
+        $("payMaya").textContent = CUR + maya;
+
+        $("salesLogList").innerHTML = sales.map(s => {
+          const itemTxt = (s.items || []).map(it => `${it.qty}× ${it.name}`).join(", ");
+          const dt = String(s.timestamp || "").slice(0, 16).replace("T", " ");
+          return `<div class="order-item">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong>${s.customerName}</strong>
+              <strong style="color:var(--blue);">${CUR}${s.total}</strong>
+            </div>
+            <div class="help" style="margin:3px 0;">${dt} • <span class="badge b-blue">${s.paymentMethod}</span> ${s.stampsAdded ? `<span class="badge b-ok">+${s.stampsAdded}★</span>` : ""} • by ${s.staffName}</div>
+            ${itemTxt ? `<div class="help">${itemTxt}</div>` : ""}
+          </div>`;
+        }).join("") || `<p class="help">No sales recorded yet.</p>`;
+      } catch (e) { toast(e.message, "err"); }
+    }
+    $("btnRefreshSales").onclick = loadSales;
+
     document.querySelectorAll("nav.tabs button").forEach(btn => {
       btn.onclick = () => {
         document.querySelectorAll("nav.tabs button").forEach(b => b.classList.remove("active"));
         document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hide"));
         btn.classList.add("active");
         $(btn.dataset.tab).classList.remove("hide");
+        if (btn.dataset.tab === "tabAdmin") loadSales();
       };
     });
 
@@ -452,6 +517,7 @@
         document.querySelectorAll(".sub-panel").forEach(p => p.classList.add("hide"));
         btn.classList.add("active");
         $(btn.dataset.sub).classList.remove("hide");
+        if (btn.dataset.sub === "admSales") loadSales();
         if (btn.dataset.sub === "admStaff") loadStaff();
         if (btn.dataset.sub === "admFeedback") loadFeedback();
         if (btn.dataset.sub === "admInactive") $("btnLoadInactive").click();
