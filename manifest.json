@@ -1,14 +1,19 @@
 {
-  "id": "./index.html",
-  "name": "Wash and Carry \u2014 10+1 Card",
+  "id": "./",
+  "name": "Wash and Carry — Rewards & Orders",
   "short_name": "Wash & Carry",
-  "description": "Wash and Carry self-service laundry loyalty card, rates, Wi-Fi, and mini-games.",
+  "description": "Wash and Carry QR loyalty stamps, rewards card, and drop-off order tracker.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#eef4fc",
+  "orientation": "portrait-primary",
   "theme_color": "#1048a2",
+  "background_color": "#1048a2",
+  "lang": "en",
+  "categories": [
+    "lifestyle",
+    "utilities"
+  ],
   "icons": [
     {
       "src": "./icon-192.png",

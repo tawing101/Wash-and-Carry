@@ -1,14 +1,19 @@
 {
   "id": "./staff.html",
-  "name": "Wash and Carry \u2014 Staff Scanner",
+  "name": "Wash and Carry — Staff Scanner",
   "short_name": "W&C Staff",
-  "description": "Staff QR scanner and 10+1 stamp manager for Wash and Carry.",
+  "description": "Wash and Carry staff QR scanner, stamp terminal, and order tracker.",
   "start_url": "./staff.html",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#0b3578",
+  "orientation": "portrait-primary",
   "theme_color": "#1048a2",
+  "background_color": "#1048a2",
+  "lang": "en",
+  "categories": [
+    "business",
+    "productivity"
+  ],
   "icons": [
     {
       "src": "./icon-192.png",
