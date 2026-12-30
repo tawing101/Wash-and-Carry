@@ -193,7 +193,6 @@
               <option value="MENU">Reward Menu (Spend stamps like points)</option>
             </select>
 
-            <!-- CLASSIC CONTROLS -->
             <div id="modeClassicBox" style="margin-top:10px;padding:12px;background:#f8fafc;border-radius:10px;">
               <div class="grid2">
                 <div>
@@ -207,14 +206,12 @@
               </div>
             </div>
 
-            <!-- MILESTONE VISUAL LIST -->
             <div id="modeMilestoneBox" class="hide" style="margin-top:10px;padding:12px;background:#f8fafc;border-radius:10px;">
               <p class="help" style="margin-bottom:8px;">Customers unlock a reward automatically as they reach each stamp count.</p>
               <div id="milestoneRows"></div>
               <button type="button" id="btnAddMilestone" class="btn btn-sm btn-outline" style="margin-top:4px;">+ Add Milestone</button>
             </div>
 
-            <!-- MENU VISUAL LIST -->
             <div id="modeMenuBox" class="hide" style="margin-top:10px;padding:12px;background:#f8fafc;border-radius:10px;">
               <p class="help" style="margin-bottom:8px;">Customers can spend their stamps anytime on any reward below.</p>
               <div id="menuRows"></div>
@@ -243,20 +240,24 @@
 
           <!-- SUB 3: STAFF ACCOUNTS & CUSTOMER PIN RESET -->
           <div id="admStaff" class="sub-panel card hide">
-            <h3 style="font-size:15px;margin-bottom:4px;">Add Staff / Admin Account</h3>
+            <h3 id="stfFormTitle" style="font-size:15px;margin-bottom:4px;">Add Staff / Admin Account</h3>
+            <input id="stfEditId" type="hidden" value="" />
             <div class="grid3">
               <div><label>Name</label><input id="stfName" placeholder="Ana" /></div>
               <div><label>Role</label><select id="stfRole"><option value="staff">Staff</option><option value="admin">Admin</option></select></div>
-              <div><label>PIN (4-8)</label><input id="stfPin" type="password" inputmode="numeric" placeholder="1234" /></div>
+              <div><label id="stfPinLbl">PIN (4-8)</label><input id="stfPin" type="password" inputmode="numeric" placeholder="1234" /></div>
             </div>
-            <button id="btnAddStaff" class="btn" style="width:100%;margin-top:10px;">Save Staff Account</button>
-            <h4 style="font-size:13px;color:var(--muted);margin-top:14px;">Active Accounts</h4>
+            <div class="row" style="margin-top:10px;">
+              <button id="btnAddStaff" class="btn">Save Staff Account</button>
+              <button id="btnCancelEditStaff" class="btn btn-ghost hide" style="flex:0 0 auto;">Cancel</button>
+            </div>
+            <h4 style="font-size:13px;color:var(--muted);margin-top:14px;">Staff Accounts</h4>
             <div id="staffList" style="margin-top:6px;"></div>
 
             <hr style="border:none;border-top:1px solid var(--line);margin:16px 0;" />
             <h3 style="font-size:15px;margin-bottom:4px;">Reset Customer PIN</h3>
             <div class="grid2">
-              <div><label>Customer ID</label><input id="rstCid" placeholder="WC-ABC123" /></div>
+              <div><label>Customer ID (WC-...)</label><input id="rstCid" placeholder="WC-ABC123" /></div>
               <div><label>New PIN (4-6 digits)</label><input id="rstPin" type="password" inputmode="numeric" placeholder="1234" /></div>
             </div>
             <button id="btnResetCustPin" class="btn btn-outline" style="width:100%;margin-top:10px;">Reset PIN</button>
@@ -296,7 +297,7 @@
     const CUR = (window.WC_CONFIG && window.WC_CONFIG.CURRENCY) || "₱";
     let token = sessionStorage.getItem("wc_staff_token") || "";
     let staff = null, products = [], cart = [], settings = {};
-    let milestones = [], rewardMenu = [];
+    let milestones = [], rewardMenu = [], staffCache = [];
 
     const $ = id => document.getElementById(id);
     const toast = (msg, type) => {
@@ -448,7 +449,6 @@
       ).join("") || `<p class="help">No recent activity.</p>`;
     }
 
-    // Main bottom tabs
     document.querySelectorAll("nav.tabs button").forEach(btn => {
       btn.onclick = () => {
         document.querySelectorAll("nav.tabs button").forEach(b => b.classList.remove("active"));
@@ -458,7 +458,6 @@
       };
     });
 
-    // Admin sub-tabs
     document.querySelectorAll(".sub-tabs button").forEach(btn => {
       btn.onclick = () => {
         document.querySelectorAll(".sub-tabs button").forEach(b => b.classList.remove("active"));
@@ -471,7 +470,6 @@
       };
     });
 
-    // Auth
     $("btnLogin").onclick = async () => {
       try {
         const d = await api("staffLogin", { pin: $("pinInput").value.trim() });
@@ -483,7 +481,6 @@
     };
     $("btnLogout").onclick = () => { sessionStorage.removeItem("wc_staff_token"); location.reload(); };
 
-    // POS checkout
     $("btnCheckout").onclick = async () => {
       if (!cart.length) return toast("Cart is empty", "err");
       try {
@@ -493,7 +490,6 @@
       } catch (e) { toast(e.message, "err"); }
     };
 
-    // Drop-off
     $("btnAddOrder").onclick = async () => {
       try {
         const d = await api("createOrder", { customerName: $("ordName").value.trim(), mobile: $("ordMobile").value.trim(), serviceSummary: $("ordSummary").value.trim(), weightKg: Number($("ordWeight").value || 0), total: Number($("ordTotal").value || 0), paymentStatus: $("ordPayStatus").value });
@@ -502,7 +498,6 @@
       } catch (e) { toast(e.message, "err"); }
     };
 
-    // Stamps lookup
     $("btnLookup").onclick = async () => {
       try {
         const d = await api("lookupCustomer", { query: $("custQuery").value.trim() });
@@ -522,7 +517,6 @@
     window._stamp = async (cid, count) => { try { const d = await api("addStamps", { customerId: cid, count }); renderAll(d); toast(`Added +${count} stamp(s)`, "ok"); $("btnLookup").click(); } catch (e) { toast(e.message, "err"); } };
     window._redeem = async (cid) => { try { const d = await api("redeemFreeWash", { customerId: cid }); renderAll(d); toast("Reward redeemed!", "ok"); $("btnLookup").click(); } catch (e) { toast(e.message, "err"); } };
 
-    // Admin actions
     $("btnSaveSettings").onclick = async () => {
       try {
         const payload = {
@@ -548,17 +542,71 @@
     async function loadStaff() {
       try {
         const d = await api("listStaff");
-        $("staffList").innerHTML = (d.staff || []).map(s =>
-          `<div class="cart-row"><span><strong>${s.name}</strong> <span class="badge ${s.role === "admin" ? "b-warn" : "b-blue"}">${s.role}</span></span><span class="help">${s.staffId} • ${s.active ? "Active" : "Off"}</span></div>`
-        ).join("");
+        staffCache = d.staff || [];
+        $("staffList").innerHTML = staffCache.map(s => `
+          <div class="order-item" style="margin-top:6px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span><strong>${s.name}</strong> <span class="badge ${s.role === "admin" ? "b-warn" : "b-blue"}">${s.role}</span> ${s.active ? "" : `<span class="badge" style="background:#fee2e2;color:#991b1b;">Disabled</span>`}</span>
+              <span class="help">${s.staffId}</span>
+            </div>
+            <div class="row" style="margin-top:8px;">
+              <button class="btn btn-sm btn-outline" onclick="window._editStf('${s.staffId}')">Edit / PIN</button>
+              <button class="btn btn-sm btn-ghost" onclick="window._toggleStf('${s.staffId}', ${!s.active})">${s.active ? "Disable" : "Enable"}</button>
+              <button class="btn btn-sm btn-err" onclick="window._delStf('${s.staffId}','${s.name.replace(/'/g,"")}')">Delete</button>
+            </div>
+          </div>`
+        ).join("") || `<p class="help">No staff accounts.</p>`;
       } catch (e) { toast(e.message, "err"); }
     }
+
+    window._editStf = id => {
+      const s = staffCache.find(x => x.staffId === id);
+      if (!s) return;
+      $("stfEditId").value = s.staffId;
+      $("stfFormTitle").textContent = "Edit " + s.staffId + " (" + s.name + ")";
+      $("stfName").value = s.name;
+      $("stfRole").value = s.role;
+      $("stfPin").value = "";
+      $("stfPinLbl").textContent = "New PIN (blank=keep)";
+      $("btnAddStaff").textContent = "Update Account";
+      $("btnCancelEditStaff").classList.remove("hide");
+    };
+
+    $("btnCancelEditStaff").onclick = () => {
+      $("stfEditId").value = "";
+      $("stfFormTitle").textContent = "Add Staff / Admin Account";
+      $("stfName").value = ""; $("stfRole").value = "staff"; $("stfPin").value = "";
+      $("stfPinLbl").textContent = "PIN (4-8)";
+      $("btnAddStaff").textContent = "Save Staff Account";
+      $("btnCancelEditStaff").classList.add("hide");
+    };
+
     $("btnAddStaff").onclick = async () => {
       try {
-        await api("saveStaff", { name: $("stfName").value.trim(), role: $("stfRole").value, pin: $("stfPin").value.trim() });
-        $("stfName").value = ""; $("stfPin").value = ""; loadStaff(); toast("Staff account saved!", "ok");
+        const editId = $("stfEditId").value.trim();
+        if (editId) {
+          await api("updateStaff", { staffId: editId, name: $("stfName").value.trim(), role: $("stfRole").value, pin: $("stfPin").value.trim() });
+          toast("Staff updated!", "ok");
+        } else {
+          await api("saveStaff", { name: $("stfName").value.trim(), role: $("stfRole").value, pin: $("stfPin").value.trim() });
+          toast("Staff account added!", "ok");
+        }
+        $("btnCancelEditStaff").click();
+        loadStaff();
       } catch (e) { toast(e.message, "err"); }
     };
+
+    window._toggleStf = async (id, active) => {
+      try { await api("updateStaff", { staffId: id, active }); toast(active ? "Enabled" : "Disabled", "ok"); loadStaff(); }
+      catch (e) { toast(e.message, "err"); }
+    };
+
+    window._delStf = async (id, name) => {
+      if (!confirm(`Delete ${name} (${id})?`)) return;
+      try { await api("deleteStaff", { staffId: id }); toast("Deleted " + id, "ok"); loadStaff(); }
+      catch (e) { toast(e.message, "err"); }
+    };
+
     $("btnResetCustPin").onclick = async () => {
       try {
         await api("resetCustomerPin", { customerId: $("rstCid").value.trim(), newPin: $("rstPin").value.trim() });
@@ -591,7 +639,6 @@
     }
     window._resFb = async (id) => { try { await api("resolveFeedback", { feedbackId: id }); loadFeedback(); toast("Marked resolved", "ok"); } catch (e) { toast(e.message, "err"); } };
 
-    // Auto-resume
     if (token) {
       api("staffDashboard").then(d => {
         $("viewLogin").classList.add("hide"); $("viewApp").classList.remove("hide");
