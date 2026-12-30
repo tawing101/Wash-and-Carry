@@ -4,325 +4,426 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#1048a2" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="W&amp;C Staff" />
-  <title>Wash and Carry — Staff Scanner</title>
+  <title>Wash and Carry — Staff POS &amp; Loyalty</title>
   <link rel="manifest" href="./staff-manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
-  <link rel="stylesheet" href="./styles.css" />
+  <style>
+    :root { --blue:#1048a2; --dark:#0b3578; --bg:#f1f5f9; --card:#fff; --text:#0f172a; --muted:#64748b; --ok:#059669; --warn:#d97706; --err:#dc2626; }
+    * { box-sizing:border-box; margin:0; padding:0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background:var(--bg); color:var(--text); padding-bottom:84px; }
+    header { background:linear-gradient(135deg,var(--blue),var(--dark)); color:#fff; padding:14px 16px; display:flex; align-items:center; justify-content:space-between; }
+    .brand { display:flex; align-items:center; gap:10px; }
+    .brand img { width:40px; height:40px; border-radius:10px; background:#fff; padding:2px; object-fit:contain; }
+    .brand h1 { font-size:17px; line-height:1.15; }
+    .brand p { font-size:12px; opacity:.85; }
+    .btn { background:var(--blue); color:#fff; border:none; border-radius:10px; padding:11px 14px; font-weight:600; font-size:14px; cursor:pointer; }
+    .btn:active { opacity:.85; }
+    .btn-sm { padding:7px 10px; font-size:12px; border-radius:8px; }
+    .btn-ghost { background:#e2e8f0; color:var(--text); }
+    .btn-ok { background:var(--ok); }
+    .btn-err { background:var(--err); }
+    .wrap { max-width:720px; margin:0 auto; padding:14px; }
+    .card { background:var(--card); border-radius:14px; padding:16px; box-shadow:0 2px 10px rgba(15,23,42,.06); margin-bottom:12px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:10px; font-size:14px; background:#fff; }
+    .row { display:flex; gap:8px; align-items:center; }
+    .row > * { flex:1; }
+    .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+    .stat { background:#eff6ff; border-radius:10px; padding:10px; text-align:center; }
+    .stat .val { font-size:18px; font-weight:700; color:var(--blue); }
+    .stat .lbl { font-size:11px; color:var(--muted); }
+    .prod-btn { text-align:left; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:10px; cursor:pointer; }
+    .prod-btn:active { background:#dbeafe; border-color:var(--blue); }
+    .prod-btn .pn { font-size:13px; font-weight:600; }
+    .prod-btn .pp { font-size:12px; color:var(--blue); font-weight:700; margin-top:2px; }
+    .cart-row { display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid #f1f5f9; font-size:14px; }
+    .badge { display:inline-block; padding:2px 8px; border-radius:99px; font-size:11px; font-weight:700; }
+    .b-blue { background:#dbeafe; color:var(--blue); }
+    .b-ok { background:#d1fae5; color:#065f46; }
+    .b-warn { background:#fef3c7; color:#92400e; }
+    .toast { position:fixed; top:12px; left:50%; transform:translateX(-50%); background:#0f172a; color:#fff; padding:10px 16px; border-radius:99px; font-size:13px; font-weight:600; z-index:99; display:none; max-width:92%; text-align:center; }
+    .toast.err { background:var(--err); }
+    .toast.ok { background:var(--ok); }
+    nav.tabs { position:fixed; bottom:0; left:0; right:0; background:#fff; border-top:1px solid #e2e8f0; display:flex; z-index:50; }
+    nav.tabs button { flex:1; background:none; border:none; padding:10px 4px; font-size:11px; font-weight:600; color:var(--muted); cursor:pointer; }
+    nav.tabs button.active { color:var(--blue); border-top:3px solid var(--blue); }
+    .hide { display:none !important; }
+    .order-item { border:1px solid #e2e8f0; border-radius:10px; padding:10px; margin-top:8px; }
+  </style>
 </head>
 <body>
-  <div class="app-shell staff-shell">
-    <header class="hero-header">
-      <div class="hero-top">
-        <div class="brand-logo-wrap">
-          <img src="./logo.png" alt="Wash and Carry logo" />
-        </div>
-        <div style="flex:1;min-width:0;">
-          <h1 class="brand-title">Staff Scanner</h1>
-          <div class="brand-sub" id="staff-subtitle">Wash and Carry · 10+1 Loyalty</div>
-          <div class="status-pill hidden" id="staff-role-pill">
-            <span class="status-dot"></span>
-            <span id="staff-role-text">Signed in</span>
-          </div>
-        </div>
-        <button type="button" class="btn btn-sm hidden" id="btn-staff-logout"
-          style="background:rgba(255,255,255,0.18);color:#fff;border-color:rgba(255,255,255,0.3);">
-          Lock
-        </button>
-      </div>
-    </header>
-
-    <div id="demo-banner" class="demo-banner hidden">
-      <span>ℹ️</span>
+  <div id="toast" class="toast"></div>
+  <header>
+    <div class="brand">
+      <img src="./logo.png" alt="Logo" />
       <div>
-        <strong>Preview Mode:</strong> Not connected to Google Sheets yet. Sign in with Demo Admin PIN
-        <code>9999</code> and search <code>Maria</code>, <code>Jun</code>, or <code>WC-DEMO01</code>.
+        <h1>Staff POS &amp; Loyalty</h1>
+        <p id="hdrSub">Wash and Carry</p>
       </div>
     </div>
+    <button id="btnLogout" class="btn btn-sm btn-ghost hide">Log Out</button>
+  </header>
 
-    <main class="content staff-content">
-      <!-- STAFF LOGIN -->
-      <section class="card" id="staff-login-card">
-        <h2 class="card-title">Attendant Sign In</h2>
-        <p class="card-sub">Enter your 4–8 digit Staff or Owner PIN to scan customer QR codes and issue stamps.</p>
-        <form id="form-staff-login">
-          <div class="field">
-            <label for="staff-pin">Staff PIN</label>
-            <input id="staff-pin" type="password" inputmode="numeric" pattern="\d{4,8}"
-              maxlength="8" placeholder="••••" required autofocus
-              style="text-align:center;font-size:1.4rem;letter-spacing:0.35em;" />
+  <div class="wrap">
+    <!-- LOGIN -->
+    <section id="viewLogin" class="card" style="max-width:420px;margin:24px auto;">
+      <h2 style="font-size:18px;margin-bottom:4px;">Attendant Sign In</h2>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:10px;">Enter your 4–8 digit Staff or Owner PIN.</p>
+      <label for="pinInput">Staff PIN</label>
+      <input id="pinInput" type="password" inputmode="numeric" placeholder="••••" />
+      <button id="btnLogin" class="btn" style="width:100%;margin-top:12px;">Unlock POS &amp; Scanner</button>
+      <p style="text-align:center;margin-top:12px;font-size:13px;"><a href="./index.html" style="color:var(--blue);text-decoration:none;">← Back to Customer Page</a></p>
+    </section>
+
+    <!-- APP -->
+    <div id="viewApp" class="hide">
+      <!-- TODAY SUMMARY -->
+      <div class="grid3" style="margin-bottom:12px;">
+        <div class="stat"><div class="val" id="sumSales">₱0</div><div class="lbl">Sales Today</div></div>
+        <div class="stat"><div class="val" id="sumStamps">0</div><div class="lbl">Stamps Today</div></div>
+        <div class="stat"><div class="val" id="sumOrders">0</div><div class="lbl">Active Orders</div></div>
+      </div>
+
+      <!-- TAB 1: MINI-POS -->
+      <section id="tabPOS" class="tab-panel">
+        <div class="card">
+          <h3 style="font-size:15px;margin-bottom:8px;">Mini-POS Checkout</h3>
+          <div id="productGrid" class="grid2"></div>
+        </div>
+        <div class="card">
+          <h3 style="font-size:15px;margin-bottom:6px;">Cart</h3>
+          <div id="cartList"><p style="font-size:13px;color:var(--muted);">Tap items above to add.</p></div>
+          <label for="posCustomer">Customer (optional — ID or mobile for stamps)</label>
+          <input id="posCustomer" placeholder="e.g. WC-ABC123 or 09171234567" />
+          <div class="grid2" style="margin-top:8px;">
+            <div>
+              <label for="posPayment">Payment</label>
+              <select id="posPayment">
+                <option value="Cash">Cash</option>
+                <option value="GCash">GCash</option>
+                <option value="Maya">Maya</option>
+              </select>
+            </div>
+            <div>
+              <label for="posDiscount">Discount (₱)</label>
+              <input id="posDiscount" type="number" min="0" value="0" />
+            </div>
           </div>
-          <button type="submit" class="btn btn-primary" id="btn-staff-login">Unlock Scanner</button>
-        </form>
-        <p class="small-note" style="text-align:center;margin:12px 0 0;">
-          <a href="./index.html" style="color:var(--brand, #1048a2);font-weight:700;text-decoration:none;">← Back to Customer Page</a>
-        </p>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;">
+            <strong id="posTotal" style="font-size:18px;color:var(--blue);">₱0</strong>
+            <button id="btnCheckout" class="btn btn-ok">Complete Sale</button>
+          </div>
+        </div>
       </section>
 
-      <!-- SIGNED-IN DASHBOARD -->
-      <div id="staff-app" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
-        <!-- Today's KPI Strip -->
-        <div class="kpi-strip">
-          <div class="kpi-box">
-            <div class="kpi-num" id="kpi-stamps">0</div>
-            <div class="kpi-lbl">Stamps Today</div>
+      <!-- TAB 2: DROP-OFF ORDERS -->
+      <section id="tabOrders" class="tab-panel hide">
+        <div class="card">
+          <h3 style="font-size:15px;margin-bottom:6px;">New Drop-Off Order</h3>
+          <div class="grid2">
+            <div><label>Customer Name</label><input id="ordName" placeholder="Maria Santos" /></div>
+            <div><label>Mobile</label><input id="ordMobile" placeholder="09171234567" /></div>
           </div>
-          <div class="kpi-box">
-            <div class="kpi-num" id="kpi-redeems">0</div>
-            <div class="kpi-lbl">Free Redeemed</div>
+          <label>Service Summary</label>
+          <input id="ordSummary" placeholder="e.g. 5kg Wash-Dry-Fold" />
+          <div class="grid3">
+            <div><label>Weight (kg)</label><input id="ordWeight" type="number" step="0.1" value="3" /></div>
+            <div><label>Total (₱)</label><input id="ordTotal" type="number" value="135" /></div>
+            <div><label>Paid?</label><select id="ordPayStatus"><option value="UNPAID">Unpaid</option><option value="PAID">Paid</option></select></div>
           </div>
-          <div class="kpi-box">
-            <div class="kpi-num" id="kpi-customers">0</div>
-            <div class="kpi-lbl">Total Cards</div>
-          </div>
+          <button id="btnAddOrder" class="btn" style="width:100%;margin-top:10px;">Log Drop-Off Ticket</button>
         </div>
-
-        <!-- Staff Navigation Chips -->
-        <div class="staff-tabs" id="staff-tabs">
-          <button type="button" class="staff-tab active" data-stab="scan">Scan &amp; Stamp</button>
-          <button type="button" class="staff-tab" data-stab="activity">Recent Logs</button>
-          <button type="button" class="staff-tab admin-only hidden" data-stab="nudge">Inactive SMS</button>
-          <button type="button" class="staff-tab admin-only hidden" data-stab="feedback">Feedback</button>
-          <button type="button" class="staff-tab admin-only hidden" data-stab="admin">Admin</button>
+        <div class="card">
+          <h3 style="font-size:15px;">Order Board</h3>
+          <div id="orderList"></div>
         </div>
+      </section>
 
-        <!-- TAB: SCAN & STAMP -->
-        <section class="tab-panel active" id="stab-scan">
-          <div class="card">
-            <h2 class="card-title">Scan Customer QR</h2>
-            <div class="scanner-box" id="scanner-box">
-              <div id="qr-reader">Camera is off. Tap <strong>Start Camera</strong> below.</div>
-            </div>
-            <div class="row-2" style="margin-top:10px;">
-              <button type="button" class="btn btn-primary btn-sm" style="width:100%;" id="btn-cam-start">Start Camera</button>
-              <button type="button" class="btn btn-ghost btn-sm" style="width:100%;" id="btn-cam-stop" disabled>Stop Camera</button>
-            </div>
-
-            <div class="divider"></div>
-
-            <form id="form-lookup">
-              <label for="lookup-q" style="display:block;font-size:0.82rem;font-weight:700;margin-bottom:5px;">
-                Or Search Manually (Name / Mobile / WC-ID)
-              </label>
-              <div style="display:flex;gap:8px;">
-                <input id="lookup-q" type="text" placeholder="e.g. Maria or 0917... or WC-..."
-                  style="flex:1;padding:10px 12px;font-size:16px;border:1.5px solid #cbd5e1;border-radius:10px;" />
-                <button type="submit" class="btn btn-secondary btn-sm" id="btn-lookup">Find</button>
-              </div>
-            </form>
-            <div class="search-results" id="search-results"></div>
+      <!-- TAB 3: LOYALTY STAMPS -->
+      <section id="tabStamps" class="tab-panel hide">
+        <div class="card">
+          <h3 style="font-size:15px;margin-bottom:6px;">Lookup Customer</h3>
+          <div class="row">
+            <input id="custQuery" placeholder="Name, mobile, or WC-ID" />
+            <button id="btnLookup" class="btn" style="flex:0 0 auto;">Find</button>
           </div>
+          <div id="custResult" style="margin-top:12px;"></div>
+        </div>
+        <div class="card">
+          <h3 style="font-size:15px;margin-bottom:6px;">Recent Activity</h3>
+          <div id="recentTx"></div>
+        </div>
+      </section>
 
-          <!-- Selected Customer Action Panel -->
-          <div class="card hidden" id="selected-card">
-            <div class="loyalty-head">
-              <div>
-                <h2 class="loyalty-name" id="sel-name">Customer</h2>
-                <div class="loyalty-id" id="sel-meta">WC-XXXXXX · 09XX XXX XXXX</div>
-              </div>
-              <div class="stamp-counter">
-                <div class="big" id="sel-stamps">0</div>
-                <div class="lbl" id="sel-lbl">STAMPS</div>
-              </div>
+      <!-- TAB 4: LOYALTY MODE & SETTINGS (ADMIN) -->
+      <section id="tabSettings" class="tab-panel hide">
+        <div class="card">
+          <h3 style="font-size:15px;margin-bottom:6px;">Loyalty Mode (Owner Only)</h3>
+          <label for="setMode">Mode</label>
+          <select id="setMode">
+            <option value="CLASSIC">CLASSIC (X + 1 Stamp Card)</option>
+            <option value="MILESTONE">MILESTONE (Tiered Rewards)</option>
+            <option value="MENU">MENU (Points / Stamp Reward Menu)</option>
+          </select>
+          <div class="grid2">
+            <div>
+              <label for="setTarget">Classic Target (stamps)</label>
+              <input id="setTarget" type="number" min="1" value="10" />
             </div>
-
-            <div class="reward-banner hidden" id="sel-reward-banner">
-              <span>🎉</span>
-              <span id="sel-reward-text">Eligible for 1 Free Wash Load!</span>
-            </div>
-
-            <label style="display:block;font-size:0.8rem;font-weight:700;color:#475569;margin-bottom:6px;">
-              Paid Wash Loads to Stamp
-            </label>
-            <div class="quick-load-row" id="quick-load-row">
-              <button type="button" class="load-chip active" data-cnt="1">+1</button>
-              <button type="button" class="load-chip" data-cnt="2">+2</button>
-              <button type="button" class="load-chip" data-cnt="3">+3</button>
-              <button type="button" class="load-chip" data-cnt="4">+4</button>
-            </div>
-            <div class="row-2" style="margin-bottom:10px;">
-              <div class="field" style="margin-bottom:0;">
-                <label for="stamp-custom">Custom Count</label>
-                <input id="stamp-custom" type="number" min="1" max="20" value="1" inputmode="numeric" />
-              </div>
-              <div class="field" style="margin-bottom:0;">
-                <label for="stamp-note">Note (optional)</label>
-                <input id="stamp-note" type="text" placeholder="e.g. Washer #2" maxlength="120" />
-              </div>
-            </div>
-
-            <button type="button" class="btn btn-success" id="btn-add-stamps">✓ Add +1 Stamp</button>
-            <button type="button" class="btn btn-gold hidden" id="btn-redeem" style="margin-top:8px;">
-              ★ Redeem 1 Free Wash (-10 stamps)
-            </button>
-            <button type="button" class="btn btn-ghost btn-sm" id="btn-clear-sel" style="width:100%;margin-top:8px;">
-              Done / Next Customer
-            </button>
-          </div>
-        </section>
-
-        <!-- TAB: RECENT ACTIVITY -->
-        <section class="tab-panel" id="stab-activity">
-          <div class="card">
-            <h3 class="card-title">
-              Recent Transactions
-              <button type="button" class="btn btn-secondary btn-sm" id="btn-refresh-dash">↻ Refresh</button>
-            </h3>
-            <div class="tx-list" id="staff-recent"></div>
-          </div>
-        </section>
-
-        <!-- TAB: INACTIVE SMS NUDGE (ADMIN) -->
-        <section class="tab-panel admin-only hidden" id="stab-nudge">
-          <div class="card">
-            <h3 class="card-title">14-Day Inactive Nudges <span class="badge">Free SIM SMS</span></h3>
-            <p class="card-sub">
-              Lists customers with saved stamps who haven't visited recently. Tapping <strong>Send SMS</strong>
-              opens your phone's Messages app pre-filled (no monthly SMS fee).
-            </p>
-            <div style="display:flex;gap:8px;margin-bottom:10px;">
-              <input id="inactive-days" type="number" min="1" max="365" value="14"
-                style="width:90px;padding:9px 10px;border:1.5px solid #cbd5e1;border-radius:10px;font-size:15px;" />
-              <button type="button" class="btn btn-primary btn-sm" id="btn-load-inactive" style="flex:1;">
-                Load Inactive Customers
-              </button>
-            </div>
-            <div class="tx-list" id="inactive-list">
-              <div class="muted-text" style="text-align:center;padding:8px 0;">Tap Load to check inactive customers.</div>
+            <div>
+              <label for="setRewardLabel">Default Reward Label</label>
+              <input id="setRewardLabel" value="Free 1 Wash Load" />
             </div>
           </div>
-        </section>
-
-        <!-- TAB: FEEDBACK (ADMIN) -->
-        <section class="tab-panel admin-only hidden" id="stab-feedback">
-          <div class="card">
-            <h3 class="card-title">
-              Customer Feedback
-              <button type="button" class="btn btn-secondary btn-sm" id="btn-load-feedback">↻ Load</button>
-            </h3>
-            <div class="tx-list" id="feedback-list">
-              <div class="muted-text" style="text-align:center;padding:8px 0;">No feedback loaded yet.</div>
-            </div>
-          </div>
-        </section>
-
-        <!-- TAB: ADMIN TOOLS -->
-        <section class="tab-panel admin-only hidden" id="stab-admin">
-          <div class="card">
-            <h3 class="card-title">Reset Customer PIN</h3>
-            <p class="card-sub">Use when a customer forgets their PIN. Verify their mobile number first.</p>
-            <form id="form-reset-pin">
-              <div class="row-2">
-                <div class="field">
-                  <label for="rp-cid">Customer ID</label>
-                  <input id="rp-cid" type="text" placeholder="WC-XXXXXX" required style="text-transform:uppercase;" />
-                </div>
-                <div class="field">
-                  <label for="rp-pin">New 4–6 Digit PIN</label>
-                  <input id="rp-pin" type="text" inputmode="numeric" pattern="\d{4,6}" maxlength="6" placeholder="e.g. 2468" required />
-                </div>
-              </div>
-              <button type="submit" class="btn btn-secondary" id="btn-reset-pin">Reset PIN</button>
-            </form>
-          </div>
-
-          <div class="card">
-            <h3 class="card-title">
-              Staff Accounts
-              <button type="button" class="btn btn-secondary btn-sm" id="btn-load-staff">↻ Load</button>
-            </h3>
-            <div class="tx-list" id="staff-list" style="margin-bottom:12px;"></div>
-            <div class="divider"></div>
-            <h4 style="margin:0 0 8px;font-size:0.9rem;">Add Staff / Attendant</h4>
-            <form id="form-add-staff">
-              <div class="row-2">
-                <div class="field">
-                  <label for="ns-name">Name</label>
-                  <input id="ns-name" type="text" placeholder="e.g. Joy" required maxlength="40" />
-                </div>
-                <div class="field">
-                  <label for="ns-pin">PIN (4–8 digits)</label>
-                  <input id="ns-pin" type="text" inputmode="numeric" pattern="\d{4,8}" maxlength="8" placeholder="e.g. 1357" required />
-                </div>
-              </div>
-              <div class="field">
-                <label for="ns-role">Role</label>
-                <select id="ns-role">
-                  <option value="staff">Staff (Scan, Stamp, Redeem, Undo)</option>
-                  <option value="admin">Admin / Owner (Full Access)</option>
-                </select>
-              </div>
-              <button type="submit" class="btn btn-primary" id="btn-add-staff">Add Account</button>
-            </form>
-          </div>
-
-          <div class="card">
-            <h3 class="card-title">Shop Tools</h3>
-            <div class="row-2">
-              <a class="btn btn-secondary btn-sm" style="width:100%;" href="./print-qr.html">🖨 Print Counter QR</a>
-              <a class="btn btn-ghost btn-sm" style="width:100%;" href="./index.html">Customer View</a>
-            </div>
-          </div>
-        </section>
-      </div>
-    </main>
+          <label for="setMilestones">Milestones JSON (for MILESTONE mode)</label>
+          <textarea id="setMilestones" rows="3"></textarea>
+          <label for="setMenu">Reward Menu JSON (for MENU mode)</label>
+          <textarea id="setMenu" rows="3"></textarea>
+          <button id="btnSaveSettings" class="btn" style="width:100%;margin-top:12px;">Save Loyalty Mode</button>
+        </div>
+      </section>
+    </div>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <nav id="bottomNav" class="tabs hide">
+    <button class="active" data-tab="tabPOS">POS</button>
+    <button data-tab="tabOrders">Drop-Off</button>
+    <button data-tab="tabStamps">Stamps</button>
+    <button data-tab="tabSettings">Mode</button>
+  </nav>
+
   <script src="./config.js"></script>
-  <script src="./api.js"></script>
-  <script src="./staff.js"></script>
-  <button id="installStaffBtn" type="button" hidden style="position:fixed;right:max(14px,calc(50% - 226px));bottom:calc(18px + env(safe-area-inset-bottom));z-index:60;padding:10px 14px;border:0;border-radius:999px;background:var(--brand, #1048a2);color:#fff;font-weight:700;font-size:13px;font-family:inherit;box-shadow:0 4px 14px rgba(15,23,42,.28);cursor:pointer;">
-    Install Staff App
-  </button>
-
   <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js', { scope: './' });
+  (function(){
+    const API = (window.WC_CONFIG && window.WC_CONFIG.API_URL || "").trim();
+    const CUR = (window.WC_CONFIG && window.WC_CONFIG.CURRENCY) || "₱";
+    let token = sessionStorage.getItem("wc_staff_token") || "";
+    let staff = null, products = [], cart = [], settings = {};
+
+    const $ = id => document.getElementById(id);
+    const toast = (msg, type) => {
+      const el = $("toast"); el.textContent = msg; el.className = "toast " + (type || "");
+      el.style.display = "block"; setTimeout(() => el.style.display = "none", 3000);
+    };
+
+    async function api(action, data = {}) {
+      if (!API) throw new Error("API_URL is blank in config.js");
+      const res = await fetch(API, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(Object.assign({ action, staffToken: token }, data))
+      });
+      const json = await res.json();
+      if (!json.ok) throw new Error(json.error || "Request failed");
+      return json;
+    }
+
+    function renderAll(d) {
+      if (d.summary) {
+        $("sumSales").textContent = CUR + (d.summary.salesToday || 0);
+        $("sumStamps").textContent = d.summary.stampsToday || 0;
+      }
+      if (d.config) {
+        settings = d.config.settings || {};
+        products = d.config.products || [];
+        $("hdrSub").textContent = `${settings.shopName || "Wash and Carry"} • ${settings.loyaltyMode || "CLASSIC"}`;
+        $("setMode").value = settings.loyaltyMode || "CLASSIC";
+        $("setTarget").value = settings.classicTarget || 10;
+        $("setRewardLabel").value = settings.rewardLabel || "Free 1 Wash Load";
+        $("setMilestones").value = JSON.stringify(settings.milestones || [], null, 2);
+        $("setMenu").value = JSON.stringify(settings.rewardMenu || [], null, 2);
+        renderProducts();
+      }
+      if (d.orders) renderOrders(d.orders);
+      if (d.recent) renderRecent(d.recent);
+    }
+
+    function renderProducts() {
+      $("productGrid").innerHTML = products.map(p =>
+        `<button class="prod-btn" data-id="${p.itemId}">
+          <div class="pn">${p.name}</div>
+          <div class="pp">${CUR}${p.price} ${p.stampsEarned ? `<span class="badge b-blue">+${p.stampsEarned} stamp</span>` : ""}</div>
+        </button>`
+      ).join("");
+      $("productGrid").querySelectorAll(".prod-btn").forEach(btn => {
+        btn.onclick = () => {
+          const p = products.find(x => x.itemId === btn.dataset.id);
+          if (!p) return;
+          const ex = cart.find(x => x.itemId === p.itemId);
+          if (ex) ex.qty += 1; else cart.push(Object.assign({}, p, { qty: 1 }));
+          renderCart();
+        };
       });
     }
 
-    const installStaffBtn = document.getElementById('installStaffBtn');
-    const isStaffStandalone =
-      window.matchMedia('(display-mode: standalone)').matches ||
-      window.navigator.standalone === true;
-    const isStaffIOS =
-      (/iPad|iPhone|iPod/.test(navigator.userAgent) ||
-        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) &&
-      !window.MSStream;
-    let deferredStaffPrompt = null;
+    function renderCart() {
+      if (!cart.length) {
+        $("cartList").innerHTML = `<p style="font-size:13px;color:var(--muted);">Tap items above to add.</p>`;
+        $("posTotal").textContent = CUR + "0";
+        return;
+      }
+      let sub = 0;
+      $("cartList").innerHTML = cart.map((it, idx) => {
+        const line = it.price * it.qty; sub += line;
+        return `<div class="cart-row">
+          <span>${it.qty}× ${it.name}</span>
+          <span><strong>${CUR}${line}</strong> <button class="btn btn-sm btn-ghost" onclick="window._rmCart(${idx})">×</button></span>
+        </div>`;
+      }).join("");
+      const disc = Math.max(0, Number($("posDiscount").value || 0));
+      $("posTotal").textContent = CUR + Math.max(0, sub - disc);
+    }
+    window._rmCart = idx => { cart.splice(idx, 1); renderCart(); };
+    $("posDiscount").oninput = renderCart;
 
-    if (!isStaffStandalone) {
-      window.addEventListener('beforeinstallprompt', (e) => {
-        e.preventDefault();
-        deferredStaffPrompt = e;
-        installStaffBtn.hidden = false;
-      });
+    function renderOrders(orders) {
+      const active = orders.filter(o => o.orderStatus !== "PICKED_UP").length;
+      $("sumOrders").textContent = active;
+      if (!orders.length) { $("orderList").innerHTML = `<p style="font-size:13px;color:var(--muted);margin-top:6px;">No orders yet.</p>`; return; }
+      $("orderList").innerHTML = orders.map(o => `
+        <div class="order-item">
+          <div style="display:flex;justify-content:space-between;">
+            <strong>${o.customerName}</strong>
+            <span class="badge ${o.orderStatus === "READY" ? "b-ok" : "b-warn"}">${o.orderStatus}</span>
+          </div>
+          <div style="font-size:12px;color:var(--muted);margin:4px 0;">${o.orderId} • ${o.serviceSummary} (${o.weightKg}kg) • ${CUR}${o.total} • ${o.paymentStatus}</div>
+          <div class="row">
+            <button class="btn btn-sm btn-ghost" onclick="window._ordSt('${o.orderId}','WASHING')">Washing</button>
+            <button class="btn btn-sm btn-ok" onclick="window._ordSt('${o.orderId}','READY')">Ready</button>
+            <button class="btn btn-sm" onclick="window._ordSt('${o.orderId}','PICKED_UP','PAID')">Picked Up</button>
+          </div>
+        </div>`).join("");
+    }
+    window._ordSt = async (orderId, orderStatus, paymentStatus) => {
+      try {
+        const d = await api("updateOrderStatus", { orderId, orderStatus, paymentStatus });
+        renderOrders(d.orders); toast("Order updated: " + orderStatus, "ok");
+      } catch (e) { toast(e.message, "err"); }
+    };
 
-      installStaffBtn.addEventListener('click', async () => {
-        if (deferredStaffPrompt) {
-          deferredStaffPrompt.prompt();
-          await deferredStaffPrompt.userChoice;
-          deferredStaffPrompt = null;
-          installStaffBtn.hidden = true;
-        } else if (isStaffIOS) {
-          const shopLabel = (window.WC_CONFIG && window.WC_CONFIG.shop && window.WC_CONFIG.shop.name) || 'Staff Scanner';
-          alert('To install ' + shopLabel + ' Staff Scanner:\n1. Tap Share in Safari\n2. Tap "Add to Home Screen"\n3. Tap Add');
-        }
-      });
-
-      if (isStaffIOS) installStaffBtn.hidden = false;
+    function renderRecent(list) {
+      $("recentTx").innerHTML = (list || []).map(t =>
+        `<div class="cart-row"><div><strong>${t.customerName}</strong> <span style="font-size:12px;color:var(--muted);">(${t.action} ${t.deltaStamps > 0 ? "+"+t.deltaStamps : t.deltaStamps})</span></div><span style="font-size:12px;">Bal: ${t.balanceAfter}</span></div>`
+      ).join("") || `<p style="font-size:13px;color:var(--muted);">No recent activity.</p>`;
     }
 
-    window.addEventListener('appinstalled', () => {
-      installStaffBtn.hidden = true;
-      deferredStaffPrompt = null;
+    // Tabs
+    document.querySelectorAll("nav.tabs button").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll("nav.tabs button").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hide"));
+        btn.classList.add("active");
+        $(btn.dataset.tab).classList.remove("hide");
+      };
     });
+
+    // Actions
+    $("btnLogin").onclick = async () => {
+      try {
+        const d = await api("staffLogin", { pin: $("pinInput").value.trim() });
+        token = d.staffToken; staff = d.staff;
+        sessionStorage.setItem("wc_staff_token", token);
+        $("viewLogin").classList.add("hide");
+        $("viewApp").classList.remove("hide");
+        $("bottomNav").classList.remove("hide");
+        $("btnLogout").classList.remove("hide");
+        renderAll(d);
+        toast("Signed in as " + staff.name, "ok");
+      } catch (e) { toast(e.message, "err"); }
+    };
+
+    $("btnLogout").onclick = () => {
+      sessionStorage.removeItem("wc_staff_token"); location.reload();
+    };
+
+    $("btnCheckout").onclick = async () => {
+      if (!cart.length) return toast("Cart is empty", "err");
+      try {
+        const d = await api("createSale", {
+          items: cart,
+          discount: Number($("posDiscount").value || 0),
+          paymentMethod: $("posPayment").value,
+          customerId: $("posCustomer").value.trim()
+        });
+        cart = []; renderCart(); $("posDiscount").value = 0; $("posCustomer").value = "";
+        renderAll(d);
+        toast(`Sale ${d.saleId} saved (${CUR}${d.total})` + (d.stampsAdded ? ` +${d.stampsAdded} stamps` : ""), "ok");
+      } catch (e) { toast(e.message, "err"); }
+    };
+
+    $("btnAddOrder").onclick = async () => {
+      try {
+        const d = await api("createOrder", {
+          customerName: $("ordName").value.trim(),
+          mobile: $("ordMobile").value.trim(),
+          serviceSummary: $("ordSummary").value.trim(),
+          weightKg: Number($("ordWeight").value || 0),
+          total: Number($("ordTotal").value || 0),
+          paymentStatus: $("ordPayStatus").value,
+        });
+        $("ordName").value = ""; $("ordMobile").value = ""; $("ordSummary").value = "";
+        renderOrders(d.orders);
+        toast("Ticket created: " + d.orderId, "ok");
+      } catch (e) { toast(e.message, "err"); }
+    };
+
+    $("btnLookup").onclick = async () => {
+      try {
+        const d = await api("lookupCustomer", { query: $("custQuery").value.trim() });
+        if (!d.matches.length) { $("custResult").innerHTML = `<p style="font-size:13px;color:var(--muted);">No customer found.</p>`; return; }
+        $("custResult").innerHTML = d.matches.map(c => `
+          <div class="order-item">
+            <strong>${c.name}</strong> <span class="badge b-blue">${c.stamps} stamps</span>
+            <div style="font-size:12px;color:var(--muted);margin:2px 0 8px;">${c.customerId} • ${c.mobile}</div>
+            <div class="row">
+              <button class="btn btn-sm" onclick="window._stamp('${c.customerId}',1)">+1 Stamp</button>
+              <button class="btn btn-sm" onclick="window._stamp('${c.customerId}',2)">+2</button>
+              <button class="btn btn-sm btn-ok" onclick="window._redeem('${c.customerId}')">Redeem</button>
+            </div>
+          </div>`).join("");
+      } catch (e) { toast(e.message, "err"); }
+    };
+    window._stamp = async (cid, count) => {
+      try { const d = await api("addStamps", { customerId: cid, count }); renderAll(d); toast(`Added +${count} stamp(s)`, "ok"); $("btnLookup").click(); }
+      catch (e) { toast(e.message, "err"); }
+    };
+    window._redeem = async (cid) => {
+      try { const d = await api("redeemFreeWash", { customerId: cid }); renderAll(d); toast("Reward redeemed!", "ok"); $("btnLookup").click(); }
+      catch (e) { toast(e.message, "err"); }
+    };
+
+    $("btnSaveSettings").onclick = async () => {
+      try {
+        const payload = {
+          loyaltyMode: $("setMode").value,
+          classicTarget: Number($("setTarget").value || 10),
+          rewardLabel: $("setRewardLabel").value.trim(),
+          milestones: JSON.parse($("setMilestones").value || "[]"),
+          rewardMenu: JSON.parse($("setMenu").value || "[]"),
+        };
+        const d = await api("saveSettings", { settings: payload });
+        renderAll({ config: d });
+        toast("Loyalty mode updated to " + payload.loyaltyMode, "ok");
+      } catch (e) { toast(e.message, "err"); }
+    };
+
+    // Auto-resume session if logged in
+    if (token) {
+      api("staffDashboard").then(d => {
+        $("viewLogin").classList.add("hide");
+        $("viewApp").classList.remove("hide");
+        $("bottomNav").classList.remove("hide");
+        $("btnLogout").classList.remove("hide");
+        renderAll(d);
+      }).catch(() => {
+        sessionStorage.removeItem("wc_staff_token");
+        token = "";
+        toast("Offline or session expired — sign in again.", "err");
+      });
+    }
+  })();
   </script>
 </body>
 </html>
