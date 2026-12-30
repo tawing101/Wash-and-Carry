@@ -11,7 +11,6 @@
   <title>Wash and Carry — Staff Scanner</title>
   <link rel="manifest" href="./staff-manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
-  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
@@ -284,9 +283,7 @@
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js', { scope: './' })
-          .then((reg) => reg.update().catch(() => null))
-          .catch((err) => console.warn('SW registration failed:', err));
+        navigator.serviceWorker.register('./sw.js', { scope: './' });
       });
     }
 
@@ -300,7 +297,7 @@
       !window.MSStream;
     let deferredStaffPrompt = null;
 
-    if (!isStaffStandalone && installStaffBtn) {
+    if (!isStaffStandalone) {
       window.addEventListener('beforeinstallprompt', (e) => {
         e.preventDefault();
         deferredStaffPrompt = e;
@@ -323,7 +320,7 @@
     }
 
     window.addEventListener('appinstalled', () => {
-      if (installStaffBtn) installStaffBtn.hidden = true;
+      installStaffBtn.hidden = true;
       deferredStaffPrompt = null;
     });
   </script>
