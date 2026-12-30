@@ -6,7 +6,7 @@
 window.WC_CONFIG = {
   // Paste your deployed Google Apps Script Web App URL (ends with /exec).
   // Leave blank ("") to run in local browser Preview Mode with sample data.
-  API_URL: "https://script.google.com/macros/s/AKfycbytHbPwOXuCnqgpTizkMaIMw5tjTqUuidqSiBjfhljKntbyjmHXM8j0Et_8_SCJpJvVUg/exec",
+  API_URL: "https://script.google.com/macros/s/AKfycbyzmYl6mabfB7A3wvhYdu5t3PohzVRzhtA5R2kXfHIpnqNLKwg62mLtzHWo86_ldy8IFg/exec",
 
   shop: {
     name: "Wash and Carry",
