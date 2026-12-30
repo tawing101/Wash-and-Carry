@@ -71,7 +71,6 @@
   </header>
 
   <div class="wrap">
-    <!-- TAB 1: LOYALTY CARD -->
     <section id="tabCard" class="tab-panel">
       <div id="authCard" class="card">
         <div class="row" style="margin-bottom:10px;">
@@ -108,7 +107,6 @@
       </div>
     </section>
 
-    <!-- TAB 2: RATES & INFO -->
     <section id="tabInfo" class="tab-panel hide">
       <div class="card">
         <div class="card-hdr">
@@ -194,7 +192,6 @@
       const m = (appSettings.loyaltyMode || "CLASSIC").toUpperCase();
       if (appSettings.shopName) $("shopTitle").textContent = appSettings.shopName;
 
-      // Adapt bottom tab & promo title to active mode
       if (m === "CLASSIC") {
         $("navCardLbl").textContent = `${appSettings.classicTarget || 10}+1 Card`;
         $("promoTitle").textContent = `${appSettings.classicTarget || 10} + 1 Promo Rules`;
@@ -214,7 +211,6 @@
         $("promoBody").innerHTML = rm.map(x => `<div class="rate-row"><span class="rate-name">${x.label}</span><span class="badge b-gold">${x.stamps} stamps</span></div>`).join("") || `<p class="muted">No rewards set yet.</p>`;
       }
 
-      // Render live Rates & Services from Products tab
       $("ratesList").innerHTML = (products || []).map(p => `
         <div class="rate-row">
           <div>
@@ -261,7 +257,6 @@
         </div>`).join("") || `<p class="muted">No activity yet.</p>`;
     }
 
-    // Tabs
     document.querySelectorAll("nav.tabs button").forEach(btn => {
       btn.onclick = () => {
         document.querySelectorAll("nav.tabs button").forEach(b => b.classList.remove("active"));
@@ -271,7 +266,6 @@
       };
     });
 
-    // Auth mode toggle
     $("btnModeLogin").onclick = () => { isReg = false; $("regNameWrap").classList.add("hide"); $("btnAuthSubmit").textContent = "Log In"; $("btnModeLogin").classList.remove("btn-ghost"); $("btnModeReg").classList.add("btn-ghost"); };
     $("btnModeReg").onclick = () => { isReg = true; $("regNameWrap").classList.remove("hide"); $("btnAuthSubmit").textContent = "Create My Card"; $("btnModeReg").classList.remove("btn-ghost"); $("btnModeLogin").classList.add("btn-ghost"); };
 
@@ -288,7 +282,6 @@
 
     $("btnCustLogout").onclick = () => { localStorage.removeItem("wc_cust_token"); location.reload(); };
 
-    // Feedback stars
     document.querySelectorAll("#starRow .star").forEach(s => {
       s.onclick = () => {
         rating = Number(s.dataset.v);
@@ -304,7 +297,6 @@
       } catch (e) { toast(e.message, "err"); }
     };
 
-    // Load live config & existing customer session
     api("getConfig").then(d => {
       appSettings = d.settings || appSettings;
       products = d.products || [];

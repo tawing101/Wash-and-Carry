@@ -76,7 +76,6 @@
   </header>
 
   <div class="wrap">
-    <!-- LOGIN -->
     <section id="viewLogin" class="card" style="max-width:420px;margin:24px auto;">
       <h2 style="font-size:18px;margin-bottom:4px;">Attendant Sign In</h2>
       <p style="font-size:13px;color:var(--muted);margin-bottom:10px;">Enter your 4–8 digit Staff or Owner PIN.</p>
@@ -86,16 +85,13 @@
       <p style="text-align:center;margin-top:12px;font-size:13px;"><a href="./index.html" style="color:var(--blue);text-decoration:none;">← Back to Customer Page</a></p>
     </section>
 
-    <!-- APP -->
     <div id="viewApp" class="hide">
-      <!-- TODAY SUMMARY -->
       <div class="grid3" style="margin-bottom:12px;">
         <div class="stat"><div class="val" id="sumSales">₱0</div><div class="lbl">Sales Today</div></div>
         <div class="stat"><div class="val" id="sumStamps">0</div><div class="lbl">Stamps Today</div></div>
         <div class="stat"><div class="val" id="sumOrders">0</div><div class="lbl">Active Orders</div></div>
       </div>
 
-      <!-- TAB 1: MINI-POS -->
       <section id="tabPOS" class="tab-panel">
         <div class="card">
           <h3 style="font-size:15px;margin-bottom:8px;">Mini-POS Checkout</h3>
@@ -127,7 +123,6 @@
         </div>
       </section>
 
-      <!-- TAB 2: DROP-OFF ORDERS -->
       <section id="tabOrders" class="tab-panel hide">
         <div class="card">
           <h3 style="font-size:15px;margin-bottom:6px;">New Drop-Off Order</h3>
@@ -150,7 +145,6 @@
         </div>
       </section>
 
-      <!-- TAB 3: LOYALTY STAMPS -->
       <section id="tabStamps" class="tab-panel hide">
         <div class="card">
           <h3 style="font-size:15px;margin-bottom:6px;">Lookup Customer</h3>
@@ -166,7 +160,6 @@
         </div>
       </section>
 
-      <!-- TAB 4: OWNER / ADMIN CONTROL CENTER -->
       <section id="tabAdmin" class="tab-panel hide">
         <div id="adminGate" class="card hide">
           <h3 style="font-size:15px;color:var(--err);">Owner Access Only</h3>
@@ -182,7 +175,6 @@
             <button data-sub="admFeedback">Feedback</button>
           </div>
 
-          <!-- SUB 1: VISUAL LOYALTY MODE EDITOR (NO RAW JSON) -->
           <div id="admLoyalty" class="sub-panel card">
             <h3 style="font-size:15px;margin-bottom:4px;">Loyalty Program Mode</h3>
             <p class="help">Pick how customers earn and redeem rewards. No coding needed.</p>
@@ -221,7 +213,6 @@
             <button id="btnSaveSettings" class="btn" style="width:100%;margin-top:12px;">Save Loyalty Settings</button>
           </div>
 
-          <!-- SUB 2: PRODUCTS & PRICING -->
           <div id="admProducts" class="sub-panel card hide">
             <h3 style="font-size:15px;margin-bottom:4px;">Add / Edit POS Item</h3>
             <div class="grid2">
@@ -238,7 +229,6 @@
             <div id="admProdList" style="margin-top:6px;"></div>
           </div>
 
-          <!-- SUB 3: STAFF ACCOUNTS & CUSTOMER PIN RESET -->
           <div id="admStaff" class="sub-panel card hide">
             <h3 id="stfFormTitle" style="font-size:15px;margin-bottom:4px;">Add Staff / Admin Account</h3>
             <input id="stfEditId" type="hidden" value="" />
@@ -263,7 +253,6 @@
             <button id="btnResetCustPin" class="btn btn-outline" style="width:100%;margin-top:10px;">Reset PIN</button>
           </div>
 
-          <!-- SUB 4: INACTIVE CUSTOMERS -->
           <div id="admInactive" class="sub-panel card hide">
             <h3 style="font-size:15px;margin-bottom:4px;">Inactive Customers</h3>
             <div class="row">
@@ -273,7 +262,6 @@
             <div id="inactiveList" style="margin-top:10px;"></div>
           </div>
 
-          <!-- SUB 5: CUSTOMER FEEDBACK -->
           <div id="admFeedback" class="sub-panel card hide">
             <h3 style="font-size:15px;margin-bottom:4px;">Customer Feedback</h3>
             <div id="feedbackList" style="margin-top:6px;"></div>
