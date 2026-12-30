@@ -4,13 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#1048a2" />
-  <title>Wash and Carry — Staff POS &amp; Loyalty</title>
+  <title>Wash and Carry — Staff POS &amp; Admin</title>
   <link rel="manifest" href="./staff-manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
   <style>
-    :root { --blue:#1048a2; --dark:#0b3578; --bg:#f1f5f9; --card:#fff; --text:#0f172a; --muted:#64748b; --ok:#059669; --warn:#d97706; --err:#dc2626; }
-    * { box-sizing:border-box; margin:0; padding:0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    :root { --blue:#1048a2; --dark:#0b3578; --bg:#f1f5f9; --card:#fff; --text:#0f172a; --muted:#64748b; --ok:#059669; --warn:#d97706; --err:#dc2626; --line:#e2e8f0; }
+    * { box-sizing:border-box; margin:0; padding:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
     body { background:var(--bg); color:var(--text); padding-bottom:84px; }
     header { background:linear-gradient(135deg,var(--blue),var(--dark)); color:#fff; padding:14px 16px; display:flex; align-items:center; justify-content:space-between; }
     .brand { display:flex; align-items:center; gap:10px; }
@@ -23,10 +23,11 @@
     .btn-ghost { background:#e2e8f0; color:var(--text); }
     .btn-ok { background:var(--ok); }
     .btn-err { background:var(--err); }
+    .btn-outline { background:#fff; color:var(--blue); border:1px solid var(--blue); }
     .wrap { max-width:720px; margin:0 auto; padding:14px; }
     .card { background:var(--card); border-radius:14px; padding:16px; box-shadow:0 2px 10px rgba(15,23,42,.06); margin-bottom:12px; }
     label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
-    input, select, textarea { width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:10px; font-size:14px; background:#fff; }
+    input, select { width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:10px; font-size:14px; background:#fff; }
     .row { display:flex; gap:8px; align-items:center; }
     .row > * { flex:1; }
     .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
@@ -34,11 +35,11 @@
     .stat { background:#eff6ff; border-radius:10px; padding:10px; text-align:center; }
     .stat .val { font-size:18px; font-weight:700; color:var(--blue); }
     .stat .lbl { font-size:11px; color:var(--muted); }
-    .prod-btn { text-align:left; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:10px; cursor:pointer; }
+    .prod-btn { text-align:left; background:#f8fafc; border:1px solid var(--line); border-radius:10px; padding:10px; cursor:pointer; }
     .prod-btn:active { background:#dbeafe; border-color:var(--blue); }
     .prod-btn .pn { font-size:13px; font-weight:600; }
     .prod-btn .pp { font-size:12px; color:var(--blue); font-weight:700; margin-top:2px; }
-    .cart-row { display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid #f1f5f9; font-size:14px; }
+    .cart-row { display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid #f1f5f9; font-size:14px; gap:8px; }
     .badge { display:inline-block; padding:2px 8px; border-radius:99px; font-size:11px; font-weight:700; }
     .b-blue { background:#dbeafe; color:var(--blue); }
     .b-ok { background:#d1fae5; color:#065f46; }
@@ -46,11 +47,19 @@
     .toast { position:fixed; top:12px; left:50%; transform:translateX(-50%); background:#0f172a; color:#fff; padding:10px 16px; border-radius:99px; font-size:13px; font-weight:600; z-index:99; display:none; max-width:92%; text-align:center; }
     .toast.err { background:var(--err); }
     .toast.ok { background:var(--ok); }
-    nav.tabs { position:fixed; bottom:0; left:0; right:0; background:#fff; border-top:1px solid #e2e8f0; display:flex; z-index:50; }
+    nav.tabs { position:fixed; bottom:0; left:0; right:0; background:#fff; border-top:1px solid var(--line); display:flex; z-index:50; }
     nav.tabs button { flex:1; background:none; border:none; padding:10px 4px; font-size:11px; font-weight:600; color:var(--muted); cursor:pointer; }
     nav.tabs button.active { color:var(--blue); border-top:3px solid var(--blue); }
     .hide { display:none !important; }
-    .order-item { border:1px solid #e2e8f0; border-radius:10px; padding:10px; margin-top:8px; }
+    .order-item { border:1px solid var(--line); border-radius:10px; padding:10px; margin-top:8px; }
+    .sub-tabs { display:flex; gap:6px; overflow-x:auto; padding-bottom:6px; margin-bottom:10px; }
+    .sub-tabs button { flex:0 0 auto; background:#e2e8f0; color:var(--text); border:none; border-radius:99px; padding:7px 12px; font-size:12px; font-weight:600; cursor:pointer; }
+    .sub-tabs button.active { background:var(--blue); color:#fff; }
+    .reward-row { display:flex; gap:6px; align-items:center; margin-bottom:8px; }
+    .reward-row .st-in { flex:0 0 82px; }
+    .reward-row .lb-in { flex:1; }
+    .reward-row .rm-btn { flex:0 0 38px; padding:9px 0; }
+    .help { font-size:12px; color:var(--muted); margin-top:4px; line-height:1.4; }
   </style>
 </head>
 <body>
@@ -59,7 +68,7 @@
     <div class="brand">
       <img src="./logo.png" alt="Logo" />
       <div>
-        <h1>Staff POS &amp; Loyalty</h1>
+        <h1>Staff POS &amp; Admin</h1>
         <p id="hdrSub">Wash and Carry</p>
       </div>
     </div>
@@ -71,7 +80,7 @@
     <section id="viewLogin" class="card" style="max-width:420px;margin:24px auto;">
       <h2 style="font-size:18px;margin-bottom:4px;">Attendant Sign In</h2>
       <p style="font-size:13px;color:var(--muted);margin-bottom:10px;">Enter your 4–8 digit Staff or Owner PIN.</p>
-      <label for="pinInput">Staff PIN</label>
+      <label for="pinInput">Staff / Owner PIN</label>
       <input id="pinInput" type="password" inputmode="numeric" placeholder="••••" />
       <button id="btnLogin" class="btn" style="width:100%;margin-top:12px;">Unlock POS &amp; Scanner</button>
       <p style="text-align:center;margin-top:12px;font-size:13px;"><a href="./index.html" style="color:var(--blue);text-decoration:none;">← Back to Customer Page</a></p>
@@ -157,31 +166,117 @@
         </div>
       </section>
 
-      <!-- TAB 4: LOYALTY MODE & SETTINGS (ADMIN) -->
-      <section id="tabSettings" class="tab-panel hide">
-        <div class="card">
-          <h3 style="font-size:15px;margin-bottom:6px;">Loyalty Mode (Owner Only)</h3>
-          <label for="setMode">Mode</label>
-          <select id="setMode">
-            <option value="CLASSIC">CLASSIC (X + 1 Stamp Card)</option>
-            <option value="MILESTONE">MILESTONE (Tiered Rewards)</option>
-            <option value="MENU">MENU (Points / Stamp Reward Menu)</option>
-          </select>
-          <div class="grid2">
-            <div>
-              <label for="setTarget">Classic Target (stamps)</label>
-              <input id="setTarget" type="number" min="1" value="10" />
-            </div>
-            <div>
-              <label for="setRewardLabel">Default Reward Label</label>
-              <input id="setRewardLabel" value="Free 1 Wash Load" />
-            </div>
+      <!-- TAB 4: OWNER / ADMIN CONTROL CENTER -->
+      <section id="tabAdmin" class="tab-panel hide">
+        <div id="adminGate" class="card hide">
+          <h3 style="font-size:15px;color:var(--err);">Owner Access Only</h3>
+          <p class="help">Sign in with your Owner/Admin PIN to edit loyalty settings, products, staff, and feedback.</p>
+        </div>
+
+        <div id="adminPanels">
+          <div class="sub-tabs">
+            <button class="active" data-sub="admLoyalty">Loyalty Mode</button>
+            <button data-sub="admProducts">Products</button>
+            <button data-sub="admStaff">Staff &amp; PINs</button>
+            <button data-sub="admInactive">Inactive</button>
+            <button data-sub="admFeedback">Feedback</button>
           </div>
-          <label for="setMilestones">Milestones JSON (for MILESTONE mode)</label>
-          <textarea id="setMilestones" rows="3"></textarea>
-          <label for="setMenu">Reward Menu JSON (for MENU mode)</label>
-          <textarea id="setMenu" rows="3"></textarea>
-          <button id="btnSaveSettings" class="btn" style="width:100%;margin-top:12px;">Save Loyalty Mode</button>
+
+          <!-- SUB 1: VISUAL LOYALTY MODE EDITOR (NO RAW JSON) -->
+          <div id="admLoyalty" class="sub-panel card">
+            <h3 style="font-size:15px;margin-bottom:4px;">Loyalty Program Mode</h3>
+            <p class="help">Pick how customers earn and redeem rewards. No coding needed.</p>
+            <label for="setMode">Program Mode</label>
+            <select id="setMode">
+              <option value="CLASSIC">Classic Stamp Card (X + 1 Free)</option>
+              <option value="MILESTONE">Milestone Tiers (Auto-unlock gifts)</option>
+              <option value="MENU">Reward Menu (Spend stamps like points)</option>
+            </select>
+
+            <!-- CLASSIC CONTROLS -->
+            <div id="modeClassicBox" style="margin-top:10px;padding:12px;background:#f8fafc;border-radius:10px;">
+              <div class="grid2">
+                <div>
+                  <label style="margin-top:0;">Stamps Needed</label>
+                  <input id="setTarget" type="number" min="1" value="10" />
+                </div>
+                <div>
+                  <label style="margin-top:0;">Free Reward</label>
+                  <input id="setRewardLabel" value="Free 1 Wash Load" />
+                </div>
+              </div>
+            </div>
+
+            <!-- MILESTONE VISUAL LIST -->
+            <div id="modeMilestoneBox" class="hide" style="margin-top:10px;padding:12px;background:#f8fafc;border-radius:10px;">
+              <p class="help" style="margin-bottom:8px;">Customers unlock a reward automatically as they reach each stamp count.</p>
+              <div id="milestoneRows"></div>
+              <button type="button" id="btnAddMilestone" class="btn btn-sm btn-outline" style="margin-top:4px;">+ Add Milestone</button>
+            </div>
+
+            <!-- MENU VISUAL LIST -->
+            <div id="modeMenuBox" class="hide" style="margin-top:10px;padding:12px;background:#f8fafc;border-radius:10px;">
+              <p class="help" style="margin-bottom:8px;">Customers can spend their stamps anytime on any reward below.</p>
+              <div id="menuRows"></div>
+              <button type="button" id="btnAddMenu" class="btn btn-sm btn-outline" style="margin-top:4px;">+ Add Reward Option</button>
+            </div>
+
+            <button id="btnSaveSettings" class="btn" style="width:100%;margin-top:12px;">Save Loyalty Settings</button>
+          </div>
+
+          <!-- SUB 2: PRODUCTS & PRICING -->
+          <div id="admProducts" class="sub-panel card hide">
+            <h3 style="font-size:15px;margin-bottom:4px;">Add / Edit POS Item</h3>
+            <div class="grid2">
+              <div><label>Item Name</label><input id="prdName" placeholder="e.g. Wash + Dry Combo" /></div>
+              <div><label>Price (₱)</label><input id="prdPrice" type="number" min="0" placeholder="135" /></div>
+            </div>
+            <div class="grid3">
+              <div><label>Category</label><select id="prdCat"><option>Load</option><option>Bundle</option><option>Drop-off</option><option>Add-on</option></select></div>
+              <div><label>Unit</label><select id="prdUnit"><option>load</option><option>kg</option><option>pc</option></select></div>
+              <div><label>Stamps Given</label><input id="prdStamps" type="number" min="0" value="1" /></div>
+            </div>
+            <button id="btnSaveProduct" class="btn" style="width:100%;margin-top:10px;">Add Item to POS</button>
+            <h4 style="font-size:13px;color:var(--muted);margin-top:14px;">Current POS Menu</h4>
+            <div id="admProdList" style="margin-top:6px;"></div>
+          </div>
+
+          <!-- SUB 3: STAFF ACCOUNTS & CUSTOMER PIN RESET -->
+          <div id="admStaff" class="sub-panel card hide">
+            <h3 style="font-size:15px;margin-bottom:4px;">Add Staff / Admin Account</h3>
+            <div class="grid3">
+              <div><label>Name</label><input id="stfName" placeholder="Ana" /></div>
+              <div><label>Role</label><select id="stfRole"><option value="staff">Staff</option><option value="admin">Admin</option></select></div>
+              <div><label>PIN (4-8)</label><input id="stfPin" type="password" inputmode="numeric" placeholder="1234" /></div>
+            </div>
+            <button id="btnAddStaff" class="btn" style="width:100%;margin-top:10px;">Save Staff Account</button>
+            <h4 style="font-size:13px;color:var(--muted);margin-top:14px;">Active Accounts</h4>
+            <div id="staffList" style="margin-top:6px;"></div>
+
+            <hr style="border:none;border-top:1px solid var(--line);margin:16px 0;" />
+            <h3 style="font-size:15px;margin-bottom:4px;">Reset Customer PIN</h3>
+            <div class="grid2">
+              <div><label>Customer ID</label><input id="rstCid" placeholder="WC-ABC123" /></div>
+              <div><label>New PIN (4-6 digits)</label><input id="rstPin" type="password" inputmode="numeric" placeholder="1234" /></div>
+            </div>
+            <button id="btnResetCustPin" class="btn btn-outline" style="width:100%;margin-top:10px;">Reset PIN</button>
+          </div>
+
+          <!-- SUB 4: INACTIVE CUSTOMERS -->
+          <div id="admInactive" class="sub-panel card hide">
+            <h3 style="font-size:15px;margin-bottom:4px;">Inactive Customers</h3>
+            <div class="row">
+              <input id="inactDays" type="number" min="1" value="14" />
+              <button id="btnLoadInactive" class="btn" style="flex:0 0 auto;">Find (days+)</button>
+            </div>
+            <div id="inactiveList" style="margin-top:10px;"></div>
+          </div>
+
+          <!-- SUB 5: CUSTOMER FEEDBACK -->
+          <div id="admFeedback" class="sub-panel card hide">
+            <h3 style="font-size:15px;margin-bottom:4px;">Customer Feedback</h3>
+            <div id="feedbackList" style="margin-top:6px;"></div>
+          </div>
         </div>
       </section>
     </div>
@@ -191,7 +286,7 @@
     <button class="active" data-tab="tabPOS">POS</button>
     <button data-tab="tabOrders">Drop-Off</button>
     <button data-tab="tabStamps">Stamps</button>
-    <button data-tab="tabSettings">Mode</button>
+    <button data-tab="tabAdmin">Admin</button>
   </nav>
 
   <script src="./config.js"></script>
@@ -201,6 +296,7 @@
     const CUR = (window.WC_CONFIG && window.WC_CONFIG.CURRENCY) || "₱";
     let token = sessionStorage.getItem("wc_staff_token") || "";
     let staff = null, products = [], cart = [], settings = {};
+    let milestones = [], rewardMenu = [];
 
     const $ = id => document.getElementById(id);
     const toast = (msg, type) => {
@@ -220,7 +316,46 @@
       return json;
     }
 
+    function syncModeVisibility() {
+      const m = $("setMode").value;
+      $("modeClassicBox").classList.toggle("hide", m !== "CLASSIC");
+      $("modeMilestoneBox").classList.toggle("hide", m !== "MILESTONE");
+      $("modeMenuBox").classList.toggle("hide", m !== "MENU");
+    }
+    $("setMode").onchange = syncModeVisibility;
+
+    function renderRewardRows(containerId, list, isMenu) {
+      const box = $(containerId);
+      box.innerHTML = list.map((it, idx) => `
+        <div class="reward-row">
+          <input class="st-in" type="number" min="1" value="${it.stamps || 5}" placeholder="Stamps" data-idx="${idx}" data-field="stamps" />
+          <input class="lb-in" type="text" value="${(it.label || "").replace(/"/g, "&quot;")}" placeholder="Reward name" data-idx="${idx}" data-field="label" />
+          <button type="button" class="btn btn-sm btn-ghost rm-btn" data-rm="${idx}">×</button>
+        </div>`).join("");
+      box.querySelectorAll("input").forEach(inp => {
+        inp.oninput = () => {
+          const i = Number(inp.dataset.idx);
+          if (inp.dataset.field === "stamps") list[i].stamps = Math.max(1, Number(inp.value || 1));
+          else list[i].label = inp.value;
+        };
+      });
+      box.querySelectorAll(".rm-btn").forEach(btn => {
+        btn.onclick = () => {
+          list.splice(Number(btn.dataset.rm), 1);
+          renderRewardRows(containerId, list, isMenu);
+        };
+      });
+    }
+    $("btnAddMilestone").onclick = () => { milestones.push({ stamps: 10, label: "New Reward" }); renderRewardRows("milestoneRows", milestones, false); };
+    $("btnAddMenu").onclick = () => { rewardMenu.push({ id: "rwd_" + Date.now(), stamps: 5, label: "New Reward" }); renderRewardRows("menuRows", rewardMenu, true); };
+
     function renderAll(d) {
+      if (d.staff) {
+        staff = d.staff;
+        const isAdmin = String(staff.role || "").toLowerCase() === "admin";
+        $("adminGate").classList.toggle("hide", isAdmin);
+        $("adminPanels").classList.toggle("hide", !isAdmin);
+      }
       if (d.summary) {
         $("sumSales").textContent = CUR + (d.summary.salesToday || 0);
         $("sumStamps").textContent = d.summary.stampsToday || 0;
@@ -232,9 +367,13 @@
         $("setMode").value = settings.loyaltyMode || "CLASSIC";
         $("setTarget").value = settings.classicTarget || 10;
         $("setRewardLabel").value = settings.rewardLabel || "Free 1 Wash Load";
-        $("setMilestones").value = JSON.stringify(settings.milestones || [], null, 2);
-        $("setMenu").value = JSON.stringify(settings.rewardMenu || [], null, 2);
+        milestones = Array.isArray(settings.milestones) ? settings.milestones.slice() : [];
+        rewardMenu = Array.isArray(settings.rewardMenu) ? settings.rewardMenu.slice() : [];
+        renderRewardRows("milestoneRows", milestones, false);
+        renderRewardRows("menuRows", rewardMenu, true);
+        syncModeVisibility();
         renderProducts();
+        renderAdminProducts();
       }
       if (d.orders) renderOrders(d.orders);
       if (d.recent) renderRecent(d.recent);
@@ -258,6 +397,12 @@
       });
     }
 
+    function renderAdminProducts() {
+      $("admProdList").innerHTML = products.map(p =>
+        `<div class="cart-row"><span><strong>${p.name}</strong> <span class="badge b-blue">${p.category}</span></span><span>${CUR}${p.price} • +${p.stampsEarned}★</span></div>`
+      ).join("") || `<p class="help">No products yet.</p>`;
+    }
+
     function renderCart() {
       if (!cart.length) {
         $("cartList").innerHTML = `<p style="font-size:13px;color:var(--muted);">Tap items above to add.</p>`;
@@ -267,10 +412,7 @@
       let sub = 0;
       $("cartList").innerHTML = cart.map((it, idx) => {
         const line = it.price * it.qty; sub += line;
-        return `<div class="cart-row">
-          <span>${it.qty}× ${it.name}</span>
-          <span><strong>${CUR}${line}</strong> <button class="btn btn-sm btn-ghost" onclick="window._rmCart(${idx})">×</button></span>
-        </div>`;
+        return `<div class="cart-row"><span>${it.qty}× ${it.name}</span><span><strong>${CUR}${line}</strong> <button class="btn btn-sm btn-ghost" onclick="window._rmCart(${idx})">×</button></span></div>`;
       }).join("");
       const disc = Math.max(0, Number($("posDiscount").value || 0));
       $("posTotal").textContent = CUR + Math.max(0, sub - disc);
@@ -279,16 +421,15 @@
     $("posDiscount").oninput = renderCart;
 
     function renderOrders(orders) {
-      const active = orders.filter(o => o.orderStatus !== "PICKED_UP").length;
-      $("sumOrders").textContent = active;
-      if (!orders.length) { $("orderList").innerHTML = `<p style="font-size:13px;color:var(--muted);margin-top:6px;">No orders yet.</p>`; return; }
+      $("sumOrders").textContent = orders.filter(o => o.orderStatus !== "PICKED_UP").length;
+      if (!orders.length) { $("orderList").innerHTML = `<p class="help" style="margin-top:6px;">No orders yet.</p>`; return; }
       $("orderList").innerHTML = orders.map(o => `
         <div class="order-item">
           <div style="display:flex;justify-content:space-between;">
             <strong>${o.customerName}</strong>
             <span class="badge ${o.orderStatus === "READY" ? "b-ok" : "b-warn"}">${o.orderStatus}</span>
           </div>
-          <div style="font-size:12px;color:var(--muted);margin:4px 0;">${o.orderId} • ${o.serviceSummary} (${o.weightKg}kg) • ${CUR}${o.total} • ${o.paymentStatus}</div>
+          <div class="help" style="margin:4px 0;">${o.orderId} • ${o.serviceSummary} (${o.weightKg}kg) • ${CUR}${o.total} • ${o.paymentStatus}</div>
           <div class="row">
             <button class="btn btn-sm btn-ghost" onclick="window._ordSt('${o.orderId}','WASHING')">Washing</button>
             <button class="btn btn-sm btn-ok" onclick="window._ordSt('${o.orderId}','READY')">Ready</button>
@@ -297,19 +438,17 @@
         </div>`).join("");
     }
     window._ordSt = async (orderId, orderStatus, paymentStatus) => {
-      try {
-        const d = await api("updateOrderStatus", { orderId, orderStatus, paymentStatus });
-        renderOrders(d.orders); toast("Order updated: " + orderStatus, "ok");
-      } catch (e) { toast(e.message, "err"); }
+      try { const d = await api("updateOrderStatus", { orderId, orderStatus, paymentStatus }); renderOrders(d.orders); toast("Order updated: " + orderStatus, "ok"); }
+      catch (e) { toast(e.message, "err"); }
     };
 
     function renderRecent(list) {
       $("recentTx").innerHTML = (list || []).map(t =>
-        `<div class="cart-row"><div><strong>${t.customerName}</strong> <span style="font-size:12px;color:var(--muted);">(${t.action} ${t.deltaStamps > 0 ? "+"+t.deltaStamps : t.deltaStamps})</span></div><span style="font-size:12px;">Bal: ${t.balanceAfter}</span></div>`
-      ).join("") || `<p style="font-size:13px;color:var(--muted);">No recent activity.</p>`;
+        `<div class="cart-row"><div><strong>${t.customerName}</strong> <span class="help">(${t.action} ${t.deltaStamps > 0 ? "+"+t.deltaStamps : t.deltaStamps})</span></div><span class="help">Bal: ${t.balanceAfter}</span></div>`
+      ).join("") || `<p class="help">No recent activity.</p>`;
     }
 
-    // Tabs
+    // Main bottom tabs
     document.querySelectorAll("nav.tabs button").forEach(btn => {
       btn.onclick = () => {
         document.querySelectorAll("nav.tabs button").forEach(b => b.classList.remove("active"));
@@ -319,64 +458,59 @@
       };
     });
 
-    // Actions
+    // Admin sub-tabs
+    document.querySelectorAll(".sub-tabs button").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".sub-tabs button").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".sub-panel").forEach(p => p.classList.add("hide"));
+        btn.classList.add("active");
+        $(btn.dataset.sub).classList.remove("hide");
+        if (btn.dataset.sub === "admStaff") loadStaff();
+        if (btn.dataset.sub === "admFeedback") loadFeedback();
+        if (btn.dataset.sub === "admInactive") $("btnLoadInactive").click();
+      };
+    });
+
+    // Auth
     $("btnLogin").onclick = async () => {
       try {
         const d = await api("staffLogin", { pin: $("pinInput").value.trim() });
-        token = d.staffToken; staff = d.staff;
-        sessionStorage.setItem("wc_staff_token", token);
-        $("viewLogin").classList.add("hide");
-        $("viewApp").classList.remove("hide");
-        $("bottomNav").classList.remove("hide");
-        $("btnLogout").classList.remove("hide");
-        renderAll(d);
-        toast("Signed in as " + staff.name, "ok");
+        token = d.staffToken; sessionStorage.setItem("wc_staff_token", token);
+        $("viewLogin").classList.add("hide"); $("viewApp").classList.remove("hide");
+        $("bottomNav").classList.remove("hide"); $("btnLogout").classList.remove("hide");
+        renderAll(d); toast("Signed in as " + d.staff.name, "ok");
       } catch (e) { toast(e.message, "err"); }
     };
+    $("btnLogout").onclick = () => { sessionStorage.removeItem("wc_staff_token"); location.reload(); };
 
-    $("btnLogout").onclick = () => {
-      sessionStorage.removeItem("wc_staff_token"); location.reload();
-    };
-
+    // POS checkout
     $("btnCheckout").onclick = async () => {
       if (!cart.length) return toast("Cart is empty", "err");
       try {
-        const d = await api("createSale", {
-          items: cart,
-          discount: Number($("posDiscount").value || 0),
-          paymentMethod: $("posPayment").value,
-          customerId: $("posCustomer").value.trim()
-        });
+        const d = await api("createSale", { items: cart, discount: Number($("posDiscount").value || 0), paymentMethod: $("posPayment").value, customerId: $("posCustomer").value.trim() });
         cart = []; renderCart(); $("posDiscount").value = 0; $("posCustomer").value = "";
-        renderAll(d);
-        toast(`Sale ${d.saleId} saved (${CUR}${d.total})` + (d.stampsAdded ? ` +${d.stampsAdded} stamps` : ""), "ok");
+        renderAll(d); toast(`Sale ${d.saleId} saved (${CUR}${d.total})` + (d.stampsAdded ? ` +${d.stampsAdded}★` : ""), "ok");
       } catch (e) { toast(e.message, "err"); }
     };
 
+    // Drop-off
     $("btnAddOrder").onclick = async () => {
       try {
-        const d = await api("createOrder", {
-          customerName: $("ordName").value.trim(),
-          mobile: $("ordMobile").value.trim(),
-          serviceSummary: $("ordSummary").value.trim(),
-          weightKg: Number($("ordWeight").value || 0),
-          total: Number($("ordTotal").value || 0),
-          paymentStatus: $("ordPayStatus").value,
-        });
+        const d = await api("createOrder", { customerName: $("ordName").value.trim(), mobile: $("ordMobile").value.trim(), serviceSummary: $("ordSummary").value.trim(), weightKg: Number($("ordWeight").value || 0), total: Number($("ordTotal").value || 0), paymentStatus: $("ordPayStatus").value });
         $("ordName").value = ""; $("ordMobile").value = ""; $("ordSummary").value = "";
-        renderOrders(d.orders);
-        toast("Ticket created: " + d.orderId, "ok");
+        renderOrders(d.orders); toast("Ticket created: " + d.orderId, "ok");
       } catch (e) { toast(e.message, "err"); }
     };
 
+    // Stamps lookup
     $("btnLookup").onclick = async () => {
       try {
         const d = await api("lookupCustomer", { query: $("custQuery").value.trim() });
-        if (!d.matches.length) { $("custResult").innerHTML = `<p style="font-size:13px;color:var(--muted);">No customer found.</p>`; return; }
+        if (!d.matches.length) { $("custResult").innerHTML = `<p class="help">No customer found.</p>`; return; }
         $("custResult").innerHTML = d.matches.map(c => `
           <div class="order-item">
             <strong>${c.name}</strong> <span class="badge b-blue">${c.stamps} stamps</span>
-            <div style="font-size:12px;color:var(--muted);margin:2px 0 8px;">${c.customerId} • ${c.mobile}</div>
+            <div class="help" style="margin:2px 0 8px;">${c.customerId} • ${c.mobile}</div>
             <div class="row">
               <button class="btn btn-sm" onclick="window._stamp('${c.customerId}',1)">+1 Stamp</button>
               <button class="btn btn-sm" onclick="window._stamp('${c.customerId}',2)">+2</button>
@@ -385,43 +519,85 @@
           </div>`).join("");
       } catch (e) { toast(e.message, "err"); }
     };
-    window._stamp = async (cid, count) => {
-      try { const d = await api("addStamps", { customerId: cid, count }); renderAll(d); toast(`Added +${count} stamp(s)`, "ok"); $("btnLookup").click(); }
-      catch (e) { toast(e.message, "err"); }
-    };
-    window._redeem = async (cid) => {
-      try { const d = await api("redeemFreeWash", { customerId: cid }); renderAll(d); toast("Reward redeemed!", "ok"); $("btnLookup").click(); }
-      catch (e) { toast(e.message, "err"); }
-    };
+    window._stamp = async (cid, count) => { try { const d = await api("addStamps", { customerId: cid, count }); renderAll(d); toast(`Added +${count} stamp(s)`, "ok"); $("btnLookup").click(); } catch (e) { toast(e.message, "err"); } };
+    window._redeem = async (cid) => { try { const d = await api("redeemFreeWash", { customerId: cid }); renderAll(d); toast("Reward redeemed!", "ok"); $("btnLookup").click(); } catch (e) { toast(e.message, "err"); } };
 
+    // Admin actions
     $("btnSaveSettings").onclick = async () => {
       try {
         const payload = {
           loyaltyMode: $("setMode").value,
           classicTarget: Number($("setTarget").value || 10),
           rewardLabel: $("setRewardLabel").value.trim(),
-          milestones: JSON.parse($("setMilestones").value || "[]"),
-          rewardMenu: JSON.parse($("setMenu").value || "[]"),
+          milestones: milestones.filter(m => m.label && m.stamps > 0),
+          rewardMenu: rewardMenu.filter(m => m.label && m.stamps > 0),
         };
         const d = await api("saveSettings", { settings: payload });
-        renderAll({ config: d });
-        toast("Loyalty mode updated to " + payload.loyaltyMode, "ok");
+        renderAll({ config: d }); toast("Saved! Mode is now " + payload.loyaltyMode, "ok");
       } catch (e) { toast(e.message, "err"); }
     };
 
-    // Auto-resume session if logged in
+    $("btnSaveProduct").onclick = async () => {
+      try {
+        const d = await api("saveProduct", { product: { name: $("prdName").value.trim(), price: Number($("prdPrice").value || 0), category: $("prdCat").value, unit: $("prdUnit").value, stampsEarned: Number($("prdStamps").value || 0) } });
+        products = d.products || []; renderProducts(); renderAdminProducts();
+        $("prdName").value = ""; $("prdPrice").value = ""; toast("Item added to POS!", "ok");
+      } catch (e) { toast(e.message, "err"); }
+    };
+
+    async function loadStaff() {
+      try {
+        const d = await api("listStaff");
+        $("staffList").innerHTML = (d.staff || []).map(s =>
+          `<div class="cart-row"><span><strong>${s.name}</strong> <span class="badge ${s.role === "admin" ? "b-warn" : "b-blue"}">${s.role}</span></span><span class="help">${s.staffId} • ${s.active ? "Active" : "Off"}</span></div>`
+        ).join("");
+      } catch (e) { toast(e.message, "err"); }
+    }
+    $("btnAddStaff").onclick = async () => {
+      try {
+        await api("saveStaff", { name: $("stfName").value.trim(), role: $("stfRole").value, pin: $("stfPin").value.trim() });
+        $("stfName").value = ""; $("stfPin").value = ""; loadStaff(); toast("Staff account saved!", "ok");
+      } catch (e) { toast(e.message, "err"); }
+    };
+    $("btnResetCustPin").onclick = async () => {
+      try {
+        await api("resetCustomerPin", { customerId: $("rstCid").value.trim(), newPin: $("rstPin").value.trim() });
+        $("rstCid").value = ""; $("rstPin").value = ""; toast("Customer PIN reset!", "ok");
+      } catch (e) { toast(e.message, "err"); }
+    };
+
+    $("btnLoadInactive").onclick = async () => {
+      try {
+        const d = await api("listInactive", { days: Number($("inactDays").value || 14) });
+        $("inactiveList").innerHTML = (d.customers || []).map(c =>
+          `<div class="cart-row"><div><strong>${c.name}</strong> <div class="help">${c.mobile} • ${c.stamps} stamps</div></div><span class="badge b-warn">${c.daysSinceVisit}d ago</span></div>`
+        ).join("") || `<p class="help">No inactive customers found.</p>`;
+      } catch (e) { toast(e.message, "err"); }
+    };
+
+    async function loadFeedback() {
+      try {
+        const d = await api("listFeedback");
+        $("feedbackList").innerHTML = (d.feedback || []).map(f => `
+          <div class="order-item">
+            <div style="display:flex;justify-content:space-between;">
+              <strong>${"★".repeat(f.rating)} ${f.name || "Guest"}</strong>
+              <span class="badge ${f.status === "RESOLVED" ? "b-ok" : "b-warn"}">${f.status}</span>
+            </div>
+            <p class="help" style="margin:4px 0;">${f.message}</p>
+            ${f.status !== "RESOLVED" ? `<button class="btn btn-sm btn-ok" onclick="window._resFb('${f.feedbackId}')">Mark Resolved</button>` : ""}
+          </div>`).join("") || `<p class="help">No feedback yet.</p>`;
+      } catch (e) { toast(e.message, "err"); }
+    }
+    window._resFb = async (id) => { try { await api("resolveFeedback", { feedbackId: id }); loadFeedback(); toast("Marked resolved", "ok"); } catch (e) { toast(e.message, "err"); } };
+
+    // Auto-resume
     if (token) {
       api("staffDashboard").then(d => {
-        $("viewLogin").classList.add("hide");
-        $("viewApp").classList.remove("hide");
-        $("bottomNav").classList.remove("hide");
-        $("btnLogout").classList.remove("hide");
+        $("viewLogin").classList.add("hide"); $("viewApp").classList.remove("hide");
+        $("bottomNav").classList.remove("hide"); $("btnLogout").classList.remove("hide");
         renderAll(d);
-      }).catch(() => {
-        sessionStorage.removeItem("wc_staff_token");
-        token = "";
-        toast("Offline or session expired — sign in again.", "err");
-      });
+      }).catch(() => { sessionStorage.removeItem("wc_staff_token"); token = ""; });
     }
   })();
   </script>
