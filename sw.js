@@ -6,7 +6,7 @@
  *
  * Bump CACHE_VERSION whenever you deploy a breaking UI update.
  */
-const CACHE_VERSION = 'v2';
+const CACHE_VERSION = 'v4';
 const CACHE_NAME = `wash-carry-pwa-${CACHE_VERSION}`;
 
 const APP_SHELL = [
@@ -17,6 +17,8 @@ const APP_SHELL = [
   './styles.css',
   './config.js',
   './api.js',
+  './app.js',
+  './games.js',
   './staff.js',
   './logo.png',
   './manifest.json',
